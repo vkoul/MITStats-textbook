@@ -4,17 +4,16 @@ import { getAllConcepts } from '../data/conceptDefinitions'
 import { flashcardData } from '../data/flashcardData'
 import { formulaData } from '../data/formulaData'
 
-const conceptCount = getAllConcepts().length
-
-const resources = [
-  { path: '/glossary', label: 'Glossary', desc: `${conceptCount} key terms with definitions` },
-  { path: '/formulas', label: 'Formula Sheet', desc: `${formulaData.length} essential equations in one place` },
-  { path: '/flashcards', label: 'Flashcards', desc: `${flashcardData.length} flip-animated review cards` },
-  { path: '/case-studies', label: 'Case Studies', desc: 'Real-world statistics stories by chapter' },
-  { path: '/map', label: 'Concept Map', desc: 'Prerequisite DAG across all concepts' },
-]
-
 export default function Home() {
+  const conceptCount = getAllConcepts().length
+  const resources = [
+    { path: '/glossary', label: 'Glossary', desc: `${conceptCount} key terms with definitions` },
+    { path: '/formulas', label: 'Formula Sheet', desc: `${formulaData.length} essential equations in one place` },
+    { path: '/flashcards', label: 'Flashcards', desc: `${flashcardData.length} flip-animated review cards` },
+    { path: '/case-studies', label: 'Case Studies', desc: 'Real-world statistics stories by chapter' },
+    { path: '/map', label: 'Concept Map', desc: 'Prerequisite DAG across all concepts' },
+  ]
+
   return (
     <div className="max-w-4xl mx-auto">
       {/* Hero */}

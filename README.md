@@ -69,9 +69,15 @@ Authoring rules (concept-ID ownership, page structure, data format) are in `../A
 | 11 | Generalized Linear Models | Unit 7 |
 | 12 | Principal Component Analysis | Unit 8 (optional) |
 
+## Maintaining
+
+- Edit a chapter in `src/chapters/ChN.tsx` and its data in `src/data/content/chN.tsx`; the rules (concept-ID ownership, page structure, math conventions) are in `../AUTHORING_GUIDE.md`, §9 lists pitfalls found during the build.
+- Before pushing: `node scripts/check-content.mjs && npm run typecheck && npm run build`.
+- `MathBlock` renders display math by default — add `inline` inside sentences. Use ``String.raw`...` `` for LaTeX.
+
 ## Deployment
 
-`.github/workflows/deploy.yml` builds and deploys to GitHub Pages on every push to `main` (Node 22, `npm install`, `npm run build`, upload `dist/`). `vite.config.ts` uses `base: './'` with a HashRouter, so it works under any repository name.
+`.github/workflows/deploy.yml` builds and deploys to GitHub Pages on every push to `main` (Node 22, `npm install`, `npm run build`, upload `dist/`). If a run fails at the deploy step with GitHub's transient "Deployment failed, try again later", re-run it from **Actions → Deploy to GitHub Pages → Run workflow**. `package-lock.json` is intentionally not committed: one generated on Windows lacks the Linux native binaries CI needs. `vite.config.ts` uses `base: './'` with a HashRouter, so it works under any repository name.
 
 ## Disclaimer
 
