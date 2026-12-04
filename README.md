@@ -4,6 +4,8 @@ An interactive companion textbook designed to follow along with **MITx 18.6501x:
 
 Sister project of the MITML textbook (MIT 6.86x), built with the same recipe.
 
+**Live site:** https://vkoul.github.io/MITStats-textbook/
+
 ## Features
 
 - **12 chapters** covering the 18.6501x curriculum — probability redux → estimation → confidence intervals → hypothesis testing → MLE → Bayesian statistics → regression → GLMs → PCA
