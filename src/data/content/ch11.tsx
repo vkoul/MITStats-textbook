@@ -232,7 +232,7 @@ export const ch11Data: ChapterData = {
           <p>
             Normal → identity, Poisson → log, Bernoulli → logit, Gamma → −1/μ. With the canonical link the
             log-likelihood becomes Σ(YᵢXᵢᵀβ − b(Xᵢᵀβ))/φ, which is strictly
-            <ConceptLink conceptId="concave-function"> concave</ConceptLink> when the design has full rank, so the MLE is unique.
+            <ConceptLink conceptId="concave-function"> concave</ConceptLink> when the design has full rank, so the MLE is unique if it exists (it may not, e.g. under separation).
           </p>
         </div>
       ),
@@ -249,10 +249,10 @@ export const ch11Data: ChapterData = {
           <p>
             Y | X = x ∼ Ber(μ(x)) with
             <MathBlock inline math={String.raw`\mu(x) = \frac{e^{x^\top\beta}}{1+e^{x^\top\beta}}`} />.
-            The log-likelihood is Σ[YᵢXᵢᵀβ − log(1 + e^(Xᵢᵀβ))], strictly concave, maximized numerically.
+            The log-likelihood is Σ[YᵢXᵢᵀβ − log(1 + e^(Xᵢᵀβ))], concave, and strictly concave when rank(𝕏) = p; it is maximized numerically. Under (quasi-)separation of the classes no finite MLE exists.
           </p>
           <p>
-            Coefficients are log-odds ratios: a unit increase in x_j multiplies the odds μ/(1 − μ) by e^(β_j). Tests on β use
+            Coefficients are log-odds ratios: comparing units that differ by one in x_j with the other covariates fixed, the odds μ/(1 − μ) differ by the factor e^(β_j). Tests on β use
             the <ConceptLink conceptId="wald-test">Wald test</ConceptLink> or the
             <ConceptLink conceptId="likelihood-ratio-test"> likelihood ratio test</ConceptLink>.
           </p>
@@ -297,8 +297,8 @@ export const ch11Data: ChapterData = {
           <p>
             Each step is a <ConceptLink conceptId="least-squares-estimator">weighted least squares</ConceptLink> fit. This is
             Fisher scoring; with the canonical link the expected and observed
-            <ConceptLink conceptId="hessian-matrix"> Hessians</ConceptLink> coincide, so IRLS is exactly Newton–Raphson and
-            converges fast thanks to strict concavity.
+            <ConceptLink conceptId="hessian-matrix"> Hessians</ConceptLink> coincide, so IRLS is exactly Newton–Raphson. When the MLE exists it typically converges in a few iterations (with
+            step-halving to guarantee that the likelihood increases); under separation it diverges.
           </p>
         </div>
       ),

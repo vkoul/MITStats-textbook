@@ -502,7 +502,9 @@ export default function Ch9() {
           <ConceptLink conceptId="asymptotic-normality">asymptotically normal</ConceptLink>. Look at{' '}
           <MathBlock inline math={String.raw`(a/n + \bar X_n)/(2a/n + 1)`} />: as n → ∞ the terms a/n vanish and we are left with{' '}
           <MathBlock inline math={String.raw`\bar X_n`} />. In general, the asymptotic properties of the Bayes estimator do not depend on the choice of the
-          prior — the data eventually swamp any reasonable prior.
+          prior — the data eventually swamp any reasonable prior. "Reasonable" matters: the result (the Bernstein–von Mises theorem)
+          needs a regular model and a prior with a continuous, positive density around the true θ*. A prior that gives zero
+          probability to a neighbourhood of θ* can never recover it, however much data arrive.
         </p>
       </div>
 
@@ -522,7 +524,7 @@ export default function Ch9() {
           'Bayes’ formula: posterior ∝ prior × likelihood. Multiply, keep the θ-dependent factors, and recognise a known density.',
           'Beta is conjugate for Bernoulli: Beta(a, b) → Beta(a + Σ Xᵢ, b + n − Σ Xᵢ); a and b act like pseudo-counts of successes and failures.',
           'Non-informative priors can be improper (π ≡ 1 on ℝ) as long as the posterior integrates; Jeffreys prior π_J ∝ √det I(θ) is the reparametrization-invariant choice (Beta(½, ½) for Bernoulli).',
-          'A Bayesian confidence region satisfies P[θ ∈ R | data] = 1 − α; it depends on the prior and is not a confidence interval. Posterior mean and MAP are Bayesian point estimates whose asymptotics do not depend on the prior.',
+          'A Bayesian confidence region satisfies P[θ ∈ R | data] = 1 − α; it depends on the prior and is not a confidence interval. Posterior mean and MAP are Bayesian point estimates whose asymptotics do not depend on the prior, provided the prior has a positive, continuous density near the true θ* and the model is regular.',
           'Next, we return to modelling how a response depends on covariates: linear regression, where the MAP view (log-prior as penalty) reappears as ridge regression.',
         ]}
       />

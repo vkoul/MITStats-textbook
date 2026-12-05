@@ -326,7 +326,7 @@ export const ch9Data: ChapterData = {
           <p>
             The superscript π reminds us that this <ConceptLink conceptId="estimator">estimator</ConceptLink> depends on the prior. In the kiss
             example with a Beta(a, a) prior it is <MathBlock math={String.raw`(a+\sum X_i)/(2a+n)`} inline />, which is consistent and
-            asymptotically normal; asymptotically the prior does not matter.
+            asymptotically normal; asymptotically the prior does not matter, provided it has a positive, continuous density near the true θ* (and the model is regular).
           </p>
         </div>
       ),

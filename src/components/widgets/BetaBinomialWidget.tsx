@@ -83,11 +83,16 @@ export function BetaBinomialWidget() {
 
   const stats = useMemo(() => {
     const mean = pa / (pa + pb)
+    // Mode of Beta(pa, pb): interior only if both > 1; otherwise at a boundary, or not unique
     const map = pa > 1 && pb > 1 ? (pa - 1) / (pa + pb - 2) : null
+    const mapNote = map !== null ? null
+      : (pa === 1 && pb === 1) || (pa < 1 && pb < 1) ? 'not unique'
+      : pa <= 1 && pb >= 1 ? 'at 0 (boundary)'
+      : 'at 1 (boundary)'
     const mle = n > 0 ? succ / n : null
     const lo = betaQuantile(0.025, pa, pb)
     const hi = betaQuantile(0.975, pa, pb)
-    return { mean, map, mle, lo, hi }
+    return { mean, map, mapNote, mle, lo, hi }
   }, [pa, pb, n, succ])
 
   const { data, yMax } = useMemo(() => {
@@ -152,7 +157,7 @@ export function BetaBinomialWidget() {
           Mean: <span className="font-mono">{stats.mean.toFixed(3)}</span>
         </div>
         <div className="rounded-md bg-rose-50 dark:bg-rose-900/30 px-3 py-2 text-rose-800 dark:text-rose-200">
-          MAP: <span className="font-mono">{stats.map === null ? 'at boundary' : stats.map.toFixed(3)}</span>
+          MAP: <span className="font-mono">{stats.map === null ? stats.mapNote : stats.map.toFixed(3)}</span>
         </div>
         <div className="rounded-md bg-amber-50 dark:bg-amber-900/30 px-3 py-2 text-amber-800 dark:text-amber-200">
           MLE k/n: <span className="font-mono">{stats.mle === null ? '—' : stats.mle.toFixed(3)}</span>

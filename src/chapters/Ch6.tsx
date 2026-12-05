@@ -47,8 +47,9 @@ export default function Ch6() {
         There is a wrinkle. Many models have more than one parameter. For a Gaussian model we estimate both a mean and a
         variance, so our estimator is a vector, for instance <MathBlock inline math={String.raw`\hat\theta=(\bar X_n,\hat S_n)^\top`} />.
         When <MathBlock inline math={String.raw`\theta\in\mathbb R^d`} /> with <MathBlock inline math="d\ge 2" />, the coordinates of
-        the estimator are in general <strong>not independent</strong>: an unusually large sample mean might go hand in hand with
-        an unusually large variance estimate. To describe fluctuations of vectors we need a way to measure how two random
+        the estimator are in general <strong>not independent</strong>: for exponential or Poisson data, for instance, an unusually
+        large sample mean tends to come with an unusually large variance estimate (Gaussian data are the special case where{' '}
+        <MathBlock inline math={String.raw`\bar X_n`} /> and <MathBlock inline math={String.raw`\hat S_n`} /> happen to be independent). To describe fluctuations of vectors we need a way to measure how two random
         quantities move together. That is the job of <ConceptLink conceptId="covariance">covariance</ConceptLink>.
       </p>
 
@@ -151,6 +152,9 @@ export default function Ch6() {
         The <ConceptLink conceptId="multivariate-clt">multivariate CLT</ConceptLink> says
       </p>
       <MathBlock display math={String.raw`\sqrt n\,(\bar X_n-\mu)\xrightarrow[n\to\infty]{(d)}\mathcal N_d(0,\Sigma),\qquad\text{equivalently}\qquad \sqrt n\,\Sigma^{-1/2}(\bar X_n-\mu)\xrightarrow[n\to\infty]{(d)}\mathcal N_d(0,I_d),`} />
+      <p className="text-sm text-gray-600 dark:text-gray-400">
+        (This needs finite second moments, so that Σ exists; the second form also needs Σ to be invertible.)
+      </p>
       <p>
         where <MathBlock inline math="I_d" /> is the d × d identity. The second form "whitens" the fluctuations: after multiplying by
         <MathBlock inline math={String.raw`\Sigma^{-1/2}`} /> the d coordinates become asymptotically independent standard normals.
@@ -394,7 +398,7 @@ export default function Ch6() {
       <h3>MLE vs. moment estimator</h3>
       <ul className="list-disc list-inside space-y-1">
         <li><strong>Accuracy:</strong> comparing <ConceptLink conceptId="quadratic-risk">quadratic risks</ConceptLink>, the MLE is in general more accurate — under regularity no reasonable estimator beats asymptotic covariance <MathBlock inline math={String.raw`I(\theta)^{-1}`} />.</li>
-        <li><strong>Misspecification:</strong> the MLE still gives good results if the model is misspecified (it converges to the KL-closest member of the family).</li>
+        <li><strong>Misspecification:</strong> if the model is misspecified the MLE converges to the KL-closest member of the family, which may be a good or a poor approximation to the truth; its asymptotic covariance is then the sandwich J⁻¹KJ⁻¹ (see M-estimation below), not I(θ)⁻¹.</li>
         <li><strong>Computation:</strong> sometimes the MLE is intractable while MM is easy — it only requires solving (often polynomial) equations.</li>
       </ul>
 

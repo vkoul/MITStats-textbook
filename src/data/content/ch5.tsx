@@ -54,7 +54,7 @@ export const ch5Data: ChapterData = {
       ],
       correctId: 'c',
       explanation:
-        'Concavity needs xᵀHx ≤ 0 for every x. With x = (1, 1): xᵀHx = −2 + 3 + 3 − 2 = 2 > 0, so h is not concave. Negative diagonal entries are necessary (take x = eⱼ) but not sufficient: large off-diagonal terms can create an upward-curving direction. This is exactly h(θ) = −(θ₁ − θ₂)² + θ₁θ₂ from the slide exercise.',
+        'Concavity needs xᵀHx ≤ 0 for every x. With x = (1, 1): xᵀHx = −2 + 3 + 3 − 2 = 2 > 0, so h is not concave. Non-positive diagonal entries are necessary (take x = eⱼ) but not sufficient: large off-diagonal terms can create an upward-curving direction. This is exactly h(θ) = −(θ₁ − θ₂)² + θ₁θ₂ from the slide exercise.',
     },
     {
       id: 'ch5-q5',
@@ -81,7 +81,7 @@ export const ch5Data: ChapterData = {
     { front: 'Why is asymmetry "the key" to estimating KL(ℙθ*, ℙθ)?', back: 'Putting the true ℙθ* first makes KL an expectation under ℙθ*: constant − 𝔼θ*[log pθ(X)]. The LLN turns that into constant − (1/n) Σ log pθ(Xᵢ).', chapter: 'ch5' },
     { front: 'Bernoulli likelihood L(x₁, …, xₙ, p)', back: 'p^(Σxᵢ) (1 − p)^(n − Σxᵢ). Setting the derivative of its log to zero gives p̂ = X̄ₙ.', chapter: 'ch5' },
     { front: 'Gaussian MLE (μ̂ₙ, σ̂²ₙ)', back: '(X̄ₙ, Ŝₙ) with Ŝₙ = (1/n) Σ (Xᵢ − X̄ₙ)², the biased (divide-by-n) sample variance.', chapter: 'ch5' },
-    { front: 'Concavity test for h : Θ ⊂ ℝᵈ → ℝ', back: 'h is concave iff xᵀ Hh(θ) x ≤ 0 for all x ∈ ℝᵈ and θ ∈ Θ (strictly concave: < 0 for x ≠ 0). A strictly concave function has at most one maximiser, found by ∇h(θ) = 0.', chapter: 'ch5' },
+    { front: 'Concavity test for h : Θ ⊂ ℝᵈ → ℝ', back: 'h is concave iff xᵀ Hh(θ) x ≤ 0 for all x ∈ ℝᵈ and θ ∈ Θ (strictly concave: < 0 for x ≠ 0). A strictly concave function has at most one maximiser; if it is interior, it solves ∇h(θ) = 0.', chapter: 'ch5' },
   ],
 
   formulas: [
@@ -202,8 +202,8 @@ export const ch5Data: ChapterData = {
             sin θ on [0, π] (concave); 2θ − 3 (both concave and convex).
           </p>
           <p>
-            Strictly concave functions are easy to maximise: a maximum, if it exists, is unique and solves h′(θ) = 0 (or
-            ∇h(θ) = 0). In several dimensions concavity is checked with the{' '}
+            Strictly concave functions are easy to maximise: a maximum, if it exists, is unique, and if it is interior it solves
+            h′(θ) = 0 (or ∇h(θ) = 0). In several dimensions concavity is checked with the{' '}
             <ConceptLink conceptId="hessian-matrix">Hessian matrix</ConceptLink>.
           </p>
         </div>

@@ -26,7 +26,7 @@ export const ch3Data: ChapterData = {
         { id: 'd', text: 'Because the quantile q_{α/2} already accounts for the unknown variance.' },
       ],
       correctId: 'a',
-      explanation: 'The function p ↦ p(1 − p) peaks at p = 1/2 with value 1/4, so √(p(1 − p)) ≤ 1/2 always. Using the worst case makes the interval at least as wide as the ideal one, so asymptotic coverage is ≥ 1 − α. It is not equal to 1/4 in general (c); it only is when p = 1/2.',
+      explanation: 'The function p ↦ p(1 − p) peaks at p = 1/2 with value 1/4, so √(p(1 − p)) ≤ 1/2 always. Using the worst case makes the interval at least as wide as the ideal one, so asymptotic coverage is ≥ 1 − α (at a fixed n the normal approximation can still undercover: 93.75% at n = 5, p = 1/2). It is not equal to 1/4 in general (c); it only is when p = 1/2.',
     },
     {
       id: 'ch3-q3',
@@ -143,7 +143,7 @@ export const ch3Data: ChapterData = {
     {
       id: 'conservative-confidence-interval',
       displayName: 'Conservative Confidence Interval',
-      shortDefinition: 'An interval that removes the dependence on the unknown parameter by replacing the variance with its worst-case upper bound, so coverage is at least the nominal level.',
+      shortDefinition: 'An interval that replaces the unknown variance with its worst-case upper bound, so its asymptotic coverage is at least the nominal level (not guaranteed at a fixed n).',
       content: (
         <div className="space-y-2">
           <p>
@@ -154,9 +154,10 @@ export const ch3Data: ChapterData = {
           </p>
           <p>
             Widening never hurts coverage, so this is a valid{' '}
-            <ConceptLink conceptId="asymptotic-confidence-interval">asymptotic CI</ConceptLink> with limiting coverage ≥ 1 − α. The
-            price is extra width when p is far from 1/2, and it only works when the variance has a known upper bound (it fails for
-            the exponential rate λ).
+            <ConceptLink conceptId="asymptotic-confidence-interval">asymptotic CI</ConceptLink> with limiting coverage ≥ 1 − α. That
+            is a statement about the limit only: the normal approximation to the discrete binomial can still undercover at a fixed n
+            (exactly 93.75% at n = 5, p = 1/2). The price is extra width when p is far from 1/2, and it only works when the variance has
+            a known upper bound (it fails for the exponential rate λ).
           </p>
         </div>
       ),

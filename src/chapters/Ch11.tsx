@@ -317,7 +317,7 @@ export default function Ch11() {
         options={[
           {
             label: 'A Poisson GLM with the log link: log μ(x) = xᵀβ',
-            feedback: 'Recommended. Counts suggest a Poisson random component, and the log link guarantees a positive mean for every β. It is also the canonical link for the Poisson, so the log-likelihood is strictly concave and IRLS converges to a unique MLE. Coefficients read as multiplicative effects: e^(β_j) is the factor by which the expected count changes per unit of x_j. Do check whether the variance really is close to the mean.',
+            feedback: 'Recommended. Counts suggest a Poisson random component, and the log link guarantees a positive mean for every β. It is also the canonical link for the Poisson, so with a full-rank design the log-likelihood is strictly concave and the MLE, if it exists, is unique; IRLS typically finds it in a few iterations. Coefficients read multiplicatively: e^(β_j) is the ratio of expected counts between days that differ by one unit in x_j with the other covariates fixed (an association, not necessarily a causal effect). Do check whether the variance really is close to the mean.',
             isCorrect: true,
           },
           {
@@ -381,7 +381,7 @@ export default function Ch11() {
           gain with the canonical link:
         </p>
         <ul className="list-disc list-inside space-y-1 mt-2">
-          <li>θᵢ = Xᵢᵀβ exactly, so the log-likelihood simplifies and is guaranteed strictly concave (next section).</li>
+          <li>θᵢ = Xᵢᵀβ exactly, so the log-likelihood simplifies and is always concave, and strictly concave when the design 𝕏 has full rank (next section).</li>
           <li>The score equations become Σ(Yᵢ − μᵢ)Xᵢ = 0 — "residuals orthogonal to the covariates", just like least squares.
             In particular, with an intercept the fitted means sum to the observed total.</li>
           <li>Newton's method and Fisher scoring coincide, so IRLS is exactly Newton–Raphson.</li>
@@ -434,6 +434,21 @@ export default function Ch11() {
         concave, leading to several local maxima.
       </p>
 
+      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 my-4 text-sm text-amber-900 dark:text-amber-100">
+        <p className="font-semibold mb-2">Four different questions — do not merge them</p>
+        <ol className="list-decimal list-inside space-y-1">
+          <li><strong>Concavity.</strong> With the canonical link, ℓₙ is concave in β for <em>any</em> data, because b″ &gt; 0.</li>
+          <li><strong>Strict concavity.</strong> Only when rank(𝕏) = p. A covariate that is constant, or an exact linear combination of others, leaves a flat direction and β is not identifiable.</li>
+          <li><strong>Existence.</strong> Strict concavity gives <em>at most one</em> maximizer; it does not give one. The supremum can be approached only as ‖β‖ → ∞. Logistic regression with perfectly separated classes is the classic case (see the pitfall below). Poisson regression has its own version: with x = (0, 0, 1, 1) and counts y = (2, 3, 0, 0), every count in the x = 1 group is zero, the fitted mean there wants to be exactly 0, and ℓₙ keeps increasing as β₁ → −∞.</li>
+          <li><strong>Numerical convergence.</strong> Newton's method (IRLS) is not guaranteed to converge from every starting point even for a strictly concave ℓₙ: a full step can overshoot, so careful software halves the step until ℓₙ increases. And software that stops because its steps got small may still print "converged" when the MLE does not exist — statsmodels does exactly this for both examples above, reporting coefficients like β₁ ≈ −21 for the Poisson data.</li>
+        </ol>
+        <p className="mt-2">
+          Practical diagnostics: check that ℓₙ increased at every iteration and the gradient is near zero; look for very large |β̂ⱼ|
+          or standard errors, fitted probabilities of 0 or 1 (or Poisson means near 0), a large iteration count, and rank or
+          separation warnings. The widget below reports when IRLS fails to find a finite MLE instead of showing a fake one.
+        </p>
+      </div>
+
       <h3>Computing the MLE: IRLS</h3>
       <p>
         <strong>Maximum likelihood for Bernoulli Y with the logit link is called <ConceptLink conceptId="logistic-regression">logistic regression</ConceptLink>.</strong>{' '}
@@ -472,7 +487,9 @@ export default function Ch11() {
         <MathBlock math={String.raw`\ell = \underbrace{(-0.4 + 1.2)}_{\sum Y_i\eta_i} - \underbrace{(0.263 + 0.513 + 0.913 + 1.463)}_{\sum\log(1+e^{\eta_i})} \approx 0.8 - 3.153 = -2.353.`} />
         <p className="mt-2 text-sm text-indigo-800 dark:text-indigo-200">
           Takeaway: a single step already captures almost all of the improvement. Two more iterations converge to the MLE
-          β̂ ≈ (−1.362, 0.908) with ℓₙ(β̂) ≈ −2.347 — strict concavity makes Newton's method fast and its answer unique.
+          β̂ ≈ (−1.362, 0.908) with ℓₙ(β̂) ≈ −2.347. Here the classes overlap (x = 1 has y = 1 but x = 2 has y = 0), so a finite MLE
+          exists; the design has rank 2, so strict concavity makes it unique; and we confirm numerical convergence by checking that
+          ℓₙ stopped increasing and the score is ≈ 0.
         </p>
       </div>
 
@@ -485,7 +502,9 @@ export default function Ch11() {
         </p>
         <p className="mt-2">
           In practice IRLS diverges, coefficients and standard errors blow up, and software prints a warning about fitted
-          probabilities of 0 or 1. Remedies include penalization (ridge-style shrinkage, as in Chapter 10), Bayesian priors, or
+          probabilities of 0 or 1 — though it may still report "converged" once the steps become tiny, so read the warnings and
+          the size of the coefficients, not just the convergence flag. Quasi-separation (a threshold that separates the classes
+          except for ties exactly at the threshold) causes the same problem for some coefficients. Remedies include penalization (ridge-style shrinkage, as in Chapter 10), Bayesian priors, or
           simply recognizing that the covariate predicts the outcome perfectly in your sample.
         </p>
       </ExpandableReading>
@@ -549,8 +568,10 @@ export default function Ch11() {
           unit, holding the other covariates fixed, adds βⱼ to the log-odds — that is, multiplies the odds by e<sup>βⱼ</sup>.
         </p>
         <p className="mt-2">
-          In the Kyphosis study, a coefficient of 0.4 on the number of vertebrae involved would mean each additional vertebra
-          multiplies the odds of a postoperative deformity by e<sup>0.4</sup> ≈ 1.49. A Wald confidence interval for βⱼ,
+          In the Kyphosis study, a coefficient of 0.4 on the number of vertebrae involved would mean that, among children with
+          the same age and starting vertebra, the odds of a postoperative deformity are e<sup>0.4</sup> ≈ 1.49 times higher for each
+          additional vertebra involved. With observational data this is an association; it is a causal effect only if the model
+          includes every confounder. A Wald confidence interval for βⱼ,
           β̂ⱼ ± 1.96·SE, maps to an interval for the odds ratio by exponentiating both ends. Note the effect on the probability
           itself is not constant: it is largest near μ = 0.5, where the logistic curve is steepest (slope βⱼ·μ(1 − μ)).
         </p>
@@ -571,7 +592,7 @@ export default function Ch11() {
       <ol className="list-decimal list-inside space-y-3">
         <li>Write the Gamma(a, b) density, reparametrized by its mean μ = ab with a known, in canonical form. Identify θ, φ and b(θ), and use them to compute E(Y) and var(Y).</li>
         <li>Show that the canonical link of the Normal family with known σ² is the identity, and conclude that the Gaussian linear model of Chapter 10 is a GLM with canonical link. What is IRLS doing in that case?</li>
-        <li>For Poisson regression with the canonical log link, write the log-likelihood, its gradient and its Hessian. Why is the MLE unique when rank(𝕏) = p?</li>
+        <li>For Poisson regression with the canonical log link, write the log-likelihood, its gradient and its Hessian. Why is the MLE unique (when it exists) when rank(𝕏) = p? Construct a small data set for which it does not exist.</li>
         <li>In the hawk–mice model with Poisson counts and the reciprocal link, find h = (b′)⁻¹ ∘ g⁻¹. Is it the identity? What does that imply for concavity of the log-likelihood?</li>
         <li>Explain why the probit link Φ⁻¹(μ) is a valid link for Bernoulli data but not the canonical one. Sketch how logit and probit fits of the same data might differ in the tails.</li>
         <li>A logistic regression on the Kyphosis data gives β̂ for Age of 0.011 with standard error 0.006. Carry out the Wald test of H₀: β_Age = 0 at level 5%, compute an approximate p-value, and give a 95% confidence interval for the odds ratio per month of age.</li>

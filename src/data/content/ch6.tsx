@@ -62,7 +62,7 @@ export const ch6Data: ChapterData = {
         { id: 'd', text: 'Infinite — the median is not asymptotically normal.' },
       ],
       correctId: 'b',
-      explanation: 'For ρ = |x − m|, ψ = sign(x − m), so K = Var(ψ) = 1 and J = 2f(m) = 2/√(2π). The sandwich gives 1/(4f(0)²) = 2π/4 = π/2. The mean has asymptotic variance 1 = 1/I(m), the Fisher bound, so the median is less efficient on clean Gaussian data. 2/π is J² — inverting the sandwich the wrong way round.',
+      explanation: 'For ρ = |x − m|, ψ = sign(x − m), so K = Var(ψ) = 1 and J = 2f(0) = 2/√(2π) (f is the standard normal density; the true median is m = 0). The sandwich gives 1/(4f(0)²) = 2π/4 = π/2. The mean has asymptotic variance 1 = 1/I(m), the Fisher bound, so the median is less efficient on clean Gaussian data. 2/π is J² — inverting the sandwich the wrong way round.',
     },
   ],
   flashcards: [
@@ -74,7 +74,7 @@ export const ch6Data: ChapterData = {
     { front: 'Two ways to compute the Fisher information of a one-parameter model?', back: 'I(θ) = Var[ℓ′(θ)] = −E[ℓ″(θ)], where ℓ is the log-likelihood of one observation. The first is the variance of the score, the second the expected curvature.', chapter: 'ch6' },
     { front: 'What is the asymptotic distribution of the MLE in a regular model?', back: '√n (θ̂ₙ − θ*) → N_d(0, I(θ*)⁻¹). Regularity: identifiable, support not depending on θ, θ* interior, I invertible near θ*, plus technical conditions.', chapter: 'ch6' },
     { front: 'How is the method-of-moments estimator defined?', back: 'Write the moment map M(θ) = (m₁(θ), …, m_d(θ)), assume it is one-to-one, and set θ̂ᴹᴹ = M⁻¹(m̂₁, …, m̂_d) where m̂_k = (1/n) Σ X_i^k.', chapter: 'ch6' },
-    { front: 'What is the sandwich formula for an M-estimator’s asymptotic covariance?', back: 'J(μ*)⁻¹ K(μ*) J(μ*)⁻¹, with J = E[∂²ρ/∂μ∂μᵀ] (curvature of the expected loss) and K = Cov[∂ρ/∂μ] (spread of the gradient). For ρ = −log L₁, J = K = I(θ).', chapter: 'ch6' },
+    { front: 'What is the sandwich formula for an M-estimator’s asymptotic covariance?', back: 'J(μ*)⁻¹ K(μ*) J(μ*)⁻¹, with J = the Hessian of Q(μ) = E[ρ(X, μ)] (curvature of the expected loss; equal to E[∂²ρ/∂μ∂μᵀ] when ρ is smooth) and K = Cov[∂ρ/∂μ] (spread of the gradient). For ρ = −log L₁, J = K = I(θ).', chapter: 'ch6' },
     { front: 'Which loss gives the α-quantile as an M-estimator target?', back: 'The check function C_α(x − μ), with C_α(x) = −(1 − α)x for x < 0 and αx for x ≥ 0. α = 1/2 gives (half) the absolute loss, i.e. the median.', chapter: 'ch6' },
   ],
   formulas: [
@@ -260,7 +260,7 @@ export const ch6Data: ChapterData = {
       content: (
         <div className="space-y-2">
           <p>Replace the expectation in Q(μ) = E[ρ(X₁, μ)] by an average: <MathBlock inline math={String.raw`\hat\mu_n\in\arg\min_\mu \frac1n\sum_i\rho(X_i,\mu)`} />, for a chosen <ConceptLink conceptId="loss-function">loss function</ConceptLink> ρ.</p>
-          <p>Under regularity, <MathBlock inline math={String.raw`\sqrt n(\hat\mu_n-\mu^*)\to\mathcal N(0,J^{-1}KJ^{-1})`} /> with J = E[∂²ρ/∂μ∂μᵀ] and K = Cov[∂ρ/∂μ]. With ρ = −log L₁ this is the <ConceptLink conceptId="maximum-likelihood-estimator">MLE</ConceptLink> and J = K = I(θ).</p>
+          <p>Under regularity, <MathBlock inline math={String.raw`\sqrt n(\hat\mu_n-\mu^*)\to\mathcal N(0,J^{-1}KJ^{-1})`} /> with J the Hessian of Q(μ) = E[ρ(X, μ)] (equal to E[∂²ρ/∂μ∂μᵀ] when ρ is smooth) and K = Cov[∂ρ/∂μ]. With ρ = −log L₁ this is the <ConceptLink conceptId="maximum-likelihood-estimator">MLE</ConceptLink> and J = K = I(θ).</p>
         </div>
       ),
       prerequisites: ['loss-function', 'maximum-likelihood-estimator', 'fisher-information'],

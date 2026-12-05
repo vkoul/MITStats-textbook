@@ -83,7 +83,7 @@ export const ch7Data: ChapterData = {
     { front: 'Why divide by n − 1 in S̃ₙ = (1/(n−1)) Σ (Xᵢ − X̄ₙ)²?', back: 'E[Sₙ] = (n−1)σ²/n, so Sₙ is biased low; rescaling by n/(n−1) gives E[S̃ₙ] = σ². The lost degree of freedom comes from centring at X̄ₙ.', chapter: 'ch7' },
     { front: 'Define Student’s t_d distribution.', back: 'The law of Z/√(V/d) where Z ∼ N(0,1), V ∼ χ²_d and Z is independent of V. It is symmetric with heavier tails than N(0,1) and tends to N(0,1) as d → ∞.', chapter: 'ch7' },
     { front: 'One-sample t-test of H₀: μ = μ₀ vs H₁: μ ≠ μ₀: statistic and rejection rule?', back: 'Tₙ = √n (X̄ₙ − μ₀)/√S̃ₙ ∼ tₙ₋₁ under H₀; reject when |Tₙ| > q_{α/2}, the (1 − α/2)-quantile of tₙ₋₁. Its level is exactly α for every n.', chapter: 'ch7' },
-    { front: 'What does the Welch–Satterthwaite formula give, and what is the shorthand?', back: 'Approximate degrees of freedom N = (σ̂²_d/n + σ̂²_c/m)² / [σ̂⁴_d/(n²(n−1)) + σ̂⁴_c/(m²(m−1))] for the two-sample t statistic; the conservative shorthand is N = min(n, m).', chapter: 'ch7' },
+    { front: 'What does the Welch–Satterthwaite formula give, and what is the shorthand?', back: 'Approximate degrees of freedom N = (σ̂²_d/n + σ̂²_c/m)² / [σ̂⁴_d/(n²(n−1)) + σ̂⁴_c/(m²(m−1))] for the two-sample t statistic; the slides’ shorthand is N = min(n, m); min(n, m) − 1 is guaranteed conservative.', chapter: 'ch7' },
     { front: 'Wald’s test statistic for H₀: θ = θ₀ with θ ∈ ℝ^d, and its limit?', back: 'Tₙ = n (θ̂ₙ − θ₀)ᵀ I(θ̂ₙ) (θ̂ₙ − θ₀), where I is the Fisher information; under H₀, Tₙ → χ²_d. Reject when Tₙ exceeds the (1−α)-quantile of χ²_d.', chapter: 'ch7' },
     { front: 'Likelihood ratio statistic and Wilks’ theorem when H₀ fixes θ_{r+1}, …, θ_d?', back: 'Tₙ = 2(ℓₙ(θ̂ₙ) − ℓₙ(θ̂ₙᶜ)) with θ̂ₙᶜ the MLE constrained to H₀; under H₀, Tₙ → χ²_{d−r} (degrees of freedom = number of constraints).', chapter: 'ch7' },
   ],
@@ -94,7 +94,7 @@ export const ch7Data: ChapterData = {
     { name: 'Student’s t distribution', tex: String.raw`t_d \sim \frac{Z}{\sqrt{V/d}},\quad Z\sim\mathcal N(0,1),\ V\sim\chi^2_d,\ Z\perp\!\!\!\perp V`, chapter: 'ch7' },
     { name: 'One-sample t statistic', tex: String.raw`T_n = \frac{\sqrt n\,(\bar X_n - \mu_0)}{\sqrt{\tilde S_n}} \sim t_{n-1}\ \text{under } H_0`, chapter: 'ch7', note: 'Two-sided: reject if |Tₙ| > q_{α/2}; one-sided (H₁: μ > μ₀): reject if Tₙ > q_α.' },
     { name: 'Two-sample (Welch) t statistic', tex: String.raw`\frac{\bar X_n - \bar Y_m - (\Delta_d - \Delta_c)}{\sqrt{\hat\sigma_d^2/n + \hat\sigma_c^2/m}} \approx t_N`, chapter: 'ch7' },
-    { name: 'Welch–Satterthwaite degrees of freedom', tex: String.raw`N = \frac{\left(\hat\sigma_d^2/n + \hat\sigma_c^2/m\right)^2}{\dfrac{\hat\sigma_d^4}{n^2(n-1)} + \dfrac{\hat\sigma_c^4}{m^2(m-1)}}`, chapter: 'ch7', note: 'Shorthand: N = min(n, m) (conservative).' },
+    { name: 'Welch–Satterthwaite degrees of freedom', tex: String.raw`N = \frac{\left(\hat\sigma_d^2/n + \hat\sigma_c^2/m\right)^2}{\dfrac{\hat\sigma_d^4}{n^2(n-1)} + \dfrac{\hat\sigma_c^4}{m^2(m-1)}}`, chapter: 'ch7', note: 'Shorthand: N = min(n, m); min(n, m) − 1 is guaranteed conservative.' },
     { name: 'Wald’s test', tex: String.raw`T_n = n\,(\hat\theta_n^{MLE}-\theta_0)^\top I(\hat\theta_n^{MLE})\,(\hat\theta_n^{MLE}-\theta_0) \xrightarrow[n\to\infty]{(d)} \chi^2_d`, chapter: 'ch7' },
     { name: 'Likelihood ratio test (Wilks)', tex: String.raw`T_n = 2\left(\ell_n(\hat\theta_n) - \ell_n(\hat\theta_n^c)\right) \xrightarrow[n\to\infty]{(d)} \chi^2_{d-r}`, chapter: 'ch7' },
     { name: 'Wald’s test for implicit hypotheses', tex: String.raw`T_n = n\,g(\hat\theta_n)^\top \Gamma(\hat\theta_n)^{-1} g(\hat\theta_n) \xrightarrow[n\to\infty]{(d)} \chi^2_k,\quad \Gamma = \nabla g^\top \Sigma\, \nabla g`, chapter: 'ch7', note: 'Under H₀: g(θ) = 0 with g: ℝ^d → ℝ^k.' },
@@ -239,8 +239,9 @@ export const ch7Data: ChapterData = {
           <MathBlock math={String.raw`N=\frac{\left(\hat\sigma_d^2/n+\hat\sigma_c^2/m\right)^2}{\frac{\hat\sigma_d^4}{n^2(n-1)}+\frac{\hat\sigma_c^4}{m^2(m-1)}}`} />
           <p>
             It matches the first two moments of the estimated variance <MathBlock math={String.raw`\hat\sigma_d^2/n+\hat\sigma_c^2/m`} inline /> to a scaled χ²<sub>N</sub>. N is
-            usually not an integer; we round it (down, to be safe). The slides use <MathBlock math={String.raw`N=\min(n,m)`} inline /> as a quick conservative
-            shorthand: fewer degrees of freedom means a larger quantile and a larger p-value.
+            usually not an integer; we round it (down, to be safe). The slides use <MathBlock math={String.raw`N=\min(n,m)`} inline /> as a quick
+            shorthand: fewer degrees of freedom means a larger quantile and a larger p-value. Since N ≥ min(n, m) − 1 always, that value is
+            the one guaranteed to be conservative.
           </p>
         </div>
       ),
@@ -318,7 +319,7 @@ export const ch7Data: ChapterData = {
       content: (
         <div className="space-y-2">
           <p>
-            For a continuously differentiable <MathBlock math={String.raw`g:\mathbb R^d\to\mathbb R^k`} inline /> (k &lt; d) we test{' '}
+            For a continuously differentiable <MathBlock math={String.raw`g:\mathbb R^d\to\mathbb R^k`} inline /> (k ≤ d, with ∇g of full rank k) we test{' '}
             <MathBlock math={String.raw`H_0:g(\theta)=0`} inline /> vs <MathBlock math={String.raw`H_1:g(\theta)\ne0`} inline />, e.g. <MathBlock math={String.raw`g(\theta)=\theta_1-\theta_2`} inline /> (k = 1).
           </p>
           <p>

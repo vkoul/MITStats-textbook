@@ -14,7 +14,7 @@ export const ch12Data: ChapterData = {
         { id: 'd', text: 'The number of principal components needed to explain 90% of the variance' },
       ],
       correctId: 'b',
-      explanation: 'λ₁ = v₁ᵀSv₁ is the sample variance of the data projected on v₁, and v₁ maximizes uᵀSu over all unit vectors u. Option c is tempting, but the largest diagonal entry is only the variance along a coordinate axis; λ₁ is at least that large and is strictly larger whenever the coordinates are correlated.',
+      explanation: 'λ₁ = v₁ᵀSv₁ is the sample variance of the data projected on v₁, and v₁ maximizes uᵀSu over all unit vectors u. Option c is tempting, but the largest diagonal entry is only the variance along a coordinate axis; λ₁ is at least that large, and strictly larger whenever the most variable coordinate j is correlated with some other coordinate (s_jk ≠ 0 for some k ≠ j).',
     },
     {
       id: 'ch12-q2',

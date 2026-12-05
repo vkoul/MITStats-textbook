@@ -147,8 +147,8 @@ export default function Ch5() {
           <ConceptLink conceptId="central-limit-theorem">central limit theorem</ConceptLink>,{' '}
           <MathBlock math={String.raw`2\sqrt n(\bar X_n-1/2)`} inline /> converges to Z{' '}
           <ConceptLink conceptId="convergence-in-distribution">in distribution</ConceptLink>, yet its TV distance to Z
-          stays at 1. A discrete variable lives on a finite set A of points, which has probability 1 for it and
-          probability 0 for any continuous variable. Total variation is a far stronger notion of closeness than
+          stays at 1. A discrete variable lives on a finite or countable set A of points, which has probability 1 for it and
+          probability 0 for any distribution with a density. Total variation is a far stronger notion of closeness than
           convergence in distribution — and it treats discrete and continuous distributions as maximally different.
         </p>
       </div>
@@ -450,8 +450,8 @@ export default function Ch5() {
 
       <h3>Optimality conditions</h3>
       <p>
-        Strictly concave functions are easy to maximise: if they have a maximum, it is <strong>unique</strong>, and it is
-        the unique solution of
+        Strictly concave functions are easy to maximise: if they have a maximum, it is <strong>unique</strong>, and if it lies in
+        the interior of Θ it is the unique solution of
       </p>
       <MathBlock display math={String.raw`h'(\theta)=0\qquad\text{or, in the multivariate case,}\qquad\nabla h(\theta)=0\in\mathbb R^d.`} />
       <p>
@@ -595,7 +595,7 @@ export default function Ch5() {
           'Total variation, TV = max over events |ℙθ(A) − ℙθ′(A)| = ½ Σ |pθ − pθ′|, is a true distance between distributions, but it is hard to estimate from a sample.',
           'KL(ℙθ, ℙθ′) is nonnegative and zero only for equal distributions, but asymmetric — and putting the truth first makes it "constant − 𝔼θ*[log pθ(X)]", which the LLN can estimate.',
           'Minimising the estimated KL is the same as maximising the likelihood ∏ pθ(Xᵢ), or more conveniently the log-likelihood Σ log pθ(Xᵢ).',
-          'Check concavity (h″ ≤ 0, or xᵀHx ≤ 0 with the Hessian); for a strictly concave log-likelihood the MLE is the unique solution of ∇ℓ(θ) = 0. Watch out for indicator-restricted models like the uniform, where the maximum sits on a boundary.',
+          'Check concavity (h″ ≤ 0, or xᵀHx ≤ 0 with the Hessian); for a strictly concave log-likelihood an interior MLE is the unique solution of ∇ℓ(θ) = 0. Watch out for maxima on the boundary of Θ (the uniform model, or a Bernoulli sample with all 0s or all 1s), where the derivative need not vanish.',
           'Bernoulli and Poisson MLEs are X̄ₙ; the Gaussian MLE is (X̄ₙ, (1/n) Σ (Xᵢ − X̄ₙ)²); under identifiability and mild conditions the MLE is consistent.',
           'Next chapter: how accurate is the MLE? The curvature of the log-likelihood — the Fisher information — gives its asymptotic variance, and we also meet the method of moments and M-estimators.',
         ]}

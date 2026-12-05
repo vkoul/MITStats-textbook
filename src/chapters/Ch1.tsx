@@ -88,8 +88,22 @@ export default function Ch1() {
           <strong>Probability</strong> goes from the truth to the observations: previous studies showed that a drug is
           80% effective, so in a study of 100 patients we anticipate 80 cures on average, and at least 65 cures with
           99.99% chance. <strong>Statistics</strong> goes from the observations back to the truth: we observe 78 cures
-          out of 100 and (as we will learn to do) conclude that we are 95% confident that, in other studies, the drug
-          will be effective on between 69.88% and 86.11% of patients.
+          out of 100 and (as we will learn to do in Chapter 3) compute a 95% confidence interval for the drug's
+          true cure probability <I m="p" />: [69.88%, 86.11%], using the plug-in (Wald) method{' '}
+          <I m={String.raw`\hat p \pm 1.96\sqrt{\hat p(1-\hat p)/n}`} /> with <I m={String.raw`\hat p = 0.78`} />.
+        </p>
+      </div>
+
+      <div className={amberBox}>
+        <p className="font-medium text-amber-800 dark:text-amber-200 mb-2">What that interval does <em>not</em> say</p>
+        <p className="text-amber-700 dark:text-amber-300">
+          The interval is about the <strong>fixed, unknown</strong> number <I m="p" />, not about what the next study
+          will see. “95%” describes the <em>procedure</em>: if we repeated the whole 100-patient study many times and
+          built an interval each time, about 95% of those intervals would contain <I m="p" /> (approximately, since
+          this method relies on the CLT). It is <strong>not</strong> a range for the cure rate observed in a future
+          study. A future study of 100 patients has its own sampling noise on top of our uncertainty about{' '}
+          <I m="p" />, so an approximate 95% <em>prediction</em> interval for its observed cure rate is wider:{' '}
+          <I m={String.raw`0.78 \pm 1.96\sqrt{0.78\cdot 0.22\,(\tfrac1{100}+\tfrac1{100})} \approx [66.5\%,\ 89.5\%]`} />.
         </p>
       </div>
 
@@ -221,7 +235,7 @@ export default function Ch1() {
       <MathBlock math={String.raw`\sqrt n\,\frac{\bar X_n-\mu}{\sigma}\ \xrightarrow[n\to\infty]{(d)}\ \mathcal N(0,1)\qquad\Big(\text{equivalently, }\sqrt n\,(\bar X_n-\mu)\xrightarrow[n\to\infty]{(d)}\mathcal N(0,\sigma^2)\Big).`} />
       <p>
         Read it as: for large n, <I m={String.raw`\bar X_n`} /> is approximately Gaussian with mean μ and standard
-        deviation <I m={String.raw`\sigma/\sqrt n`} />, <em>whatever the distribution of X</em>. The (d) means{' '}
+        deviation <I m={String.raw`\sigma/\sqrt n`} />, <em>whatever the distribution of X</em>, as long as it has a finite variance <I m={String.raw`\sigma^2`} />. The (d) means{' '}
         <ConceptLink conceptId="convergence-in-distribution">convergence in distribution</ConceptLink>. A common rule
         of thumb is that the approximation is usable once n ≥ 30, though skewed or very unbalanced distributions need
         more.

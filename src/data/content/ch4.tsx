@@ -112,7 +112,7 @@ export const ch4Data: ChapterData = {
       shortDefinition: 'The default claim H₀: θ ∈ Θ₀ that a test tries to disprove; the data can reject it but never prove it.',
       content: (
         <div className="space-y-2">
-          <p>The null hypothesis is the "status quo" statement, e.g. "the coin is fair" (p = 1/2) or "the ER waiting time is at most 30 minutes" (μ ≤ 30). Under H₀ the unknown parameter becomes (essentially) known, which is what lets us compute the distribution of the test statistic without a plug-in.</p>
+          <p>The null hypothesis is the "status quo" statement, e.g. "the coin is fair" (p = 1/2) or "the ER waiting time is at most 30 minutes" (μ ≤ 30). When H₀ fixes the whole distribution (as p = 1/2 does for a coin), the test statistic's distribution under H₀ can be computed without a plug-in; any parameters H₀ leaves free, such as an unknown σ, must still be estimated.</p>
           <p>Because the data are only used to look for evidence <em>against</em> H₀, not rejecting it does not mean it is true — innocent until proven guilty.</p>
         </div>
       ),

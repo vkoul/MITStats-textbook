@@ -85,6 +85,20 @@ export default function Ch4() {
         Because two independent samples are compared, this is called a <strong>two-sample test</strong>.
       </p>
 
+      <div className={amber}>
+        <p className="font-semibold mb-1">Design check: what would a difference actually show?</p>
+        <p className="text-sm">
+          A test can tell us whether JetBlue flights board more slowly than United flights <em>on average</em>. It cannot, on its
+          own, tell us that <strong>R2F causes</strong> slower boarding. Strategy is confounded with airline: the two airlines differ
+          in aircraft type and size, number of doors used, occupancy, carry-on rules, passenger mix, routes and gate procedures, and
+          any of these could explain the gap. The test answers "do the two populations of flights differ?", not "which strategy is
+          faster?". To isolate the strategy we would need to compare strategies under otherwise equal conditions, ideally by randomly
+          assigning R2F or WilMA to flights of the <em>same</em> airline, aircraft and route (a randomized experiment), or at least by
+          comparing like with like and adjusting for occupancy and aircraft. Also check the sampling: were these flights a random
+          sample of each airline's flights, or the ones that happened to be timed?
+        </p>
+      </div>
+
       <h3>A first heuristic, and why it is not enough</h3>
       <p>The simplest rule anyone would propose is</p>
       <MathBlock math={String.raw`\text{"If } \bar X_n>\bar Y_m, \text{ then } \mu_1>\mu_2\text{."}`} />
@@ -156,16 +170,18 @@ export default function Ch4() {
       <p>
         Our data give a value of about −0.77 on the slides (using the rounded 0.43; the exact 13/30 gives −0.73). Either
         way, this is a perfectly <em>plausible</em> realization of a random variable <MathBlock math={String.raw`Z\sim\mathcal N(0,1)`} inline />
-        — well inside the central 68%. Conclusion: it is <strong>unlikely that the coin is unfair</strong>, or more carefully,
-        the data give us no reason to doubt fairness.
+        — well inside the central 68%. Conclusion: the data give <strong>no evidence that the coin is unfair</strong>. This does not
+        show that the coin is fair (a slightly biased coin would very often produce data like these); it only means we cannot
+        reject fairness.
       </p>
 
       <div className={green}>
         <p>
           <strong>Key insight.</strong> In both examples the hypothesized value (0.33 or 0.5) is <em>plugged into the
-          variance</em> as well as the mean. Under the null hypothesis the unknown parameter becomes known, so no
-          plug-in estimate of the variance is needed — a small but real difference from the confidence intervals of
-          Chapter 3.
+          variance</em> as well as the mean. Here H₀ fixes the whole distribution (a Bernoulli with p = p₀), so the
+          variance is known under H₀ and no plug-in estimate is needed — a small but real difference from the confidence
+          intervals of Chapter 3. When H₀ leaves other parameters unknown (for example σ in the ER waiting-time test, where H₀
+          only constrains μ), those must still be estimated.
         </p>
       </div>
 
@@ -478,7 +494,7 @@ export default function Ch4() {
         <li>A statistical model is a pair <MathBlock math={String.raw`(E,(\mathbb P_\theta)_{\theta\in\Theta})`} inline />, where E is the sample space and <MathBlock math={String.raw`(\mathbb P_\theta)_{\theta\in\Theta}`} inline /> a family of candidate distributions. A model can be well specified and <ConceptLink conceptId="identifiability">identifiable</ConceptLink>.</li>
         <li><strong>Estimation:</strong> one value, whose performance is measured by consistency, <ConceptLink conceptId="asymptotic-normality">asymptotic normality</ConceptLink>, bias, variance and quadratic risk.</li>
         <li><strong>Confidence intervals:</strong> "error bars" around estimators; their size depends on the confidence level.</li>
-        <li><strong>Hypothesis testing:</strong> a yes/no answer about an unknown parameter, characterized by hypotheses, level, power, test statistic and rejection region. Under the null hypothesis, the value of the unknown parameter becomes known — no need for plug-in.</li>
+        <li><strong>Hypothesis testing:</strong> a yes/no answer about an unknown parameter, characterized by hypotheses, level, power, test statistic and rejection region. When H₀ fixes the whole distribution (e.g. Bernoulli with p = p₀), the variance is known under H₀ and needs no plug-in; parameters H₀ leaves free (such as σ) must still be estimated.</li>
       </ul>
 
       <DecisionScenario

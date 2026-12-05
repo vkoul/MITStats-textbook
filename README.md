@@ -23,6 +23,7 @@ npm install
 npm run dev          # http://localhost:5173
 npm run typecheck    # tsc -b
 npm run lint         # oxlint
+npm test             # vitest: numerical regression tests (src/lib/*.test.ts)
 npm run build        # production build to dist/
 node scripts/check-content.mjs   # concept IDs, prerequisite DAG, quiz/flashcard counts
 ```
@@ -38,6 +39,8 @@ src/
 │   ├── layout/            # AppShell, SidebarNav, SearchModal
 │   ├── tooltip/           # ConceptLink, NestedTooltip, TooltipProvider
 │   └── widgets/           # One or more interactive widgets per chapter
+├── lib/                   # Tested numerical code shared by widgets: stats.ts (distributions, proportion CIs,
+│                          # exact coverage), glm.ts (IRLS with failure detection); *.test.ts + SciPy fixtures
 ├── data/
 │   ├── chapters.ts        # Single source of truth for the chapter list
 │   ├── types.ts           # ChapterData, ConceptDefinition, QuizQuestion, Flashcard, FormulaEntry
@@ -72,7 +75,8 @@ Authoring rules (concept-ID ownership, page structure, data format) are in `../A
 ## Maintaining
 
 - Edit a chapter in `src/chapters/ChN.tsx` and its data in `src/data/content/chN.tsx`; the rules (concept-ID ownership, page structure, math conventions) are in `../AUTHORING_GUIDE.md`, §9 lists pitfalls found during the build.
-- Before pushing: `node scripts/check-content.mjs && npm run typecheck && npm run build`.
+- Before pushing: `node scripts/check-content.mjs && npm test && npm run typecheck && npm run build`.
+- Put new widget maths in `src/lib/` with tests against a trusted library (`scripts/gen-reference.py` regenerates the SciPy reference values).
 - `MathBlock` renders display math by default — add `inline` inside sentences. Use ``String.raw`...` `` for LaTeX.
 
 ## Deployment

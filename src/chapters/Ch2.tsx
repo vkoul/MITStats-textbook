@@ -452,7 +452,7 @@ export default function Ch2() {
       <ExpandableReading title="Common pitfalls with bias and risk">
         <ul className="list-disc list-inside space-y-2">
           <li><strong>"Unbiased means good."</strong> X₁ is unbiased and useless. Always look at the variance (or the risk) too.</li>
-          <li><strong>"Biased means bad."</strong> The shrunk estimator above is biased and can have lower risk. What matters for consistency is that bias and variance both vanish as n → ∞.</li>
+          <li><strong>"Biased means bad."</strong> The shrunk estimator above is biased and can have lower risk. A sufficient condition for (weak) consistency is that bias and variance both vanish as n → ∞, so a bias that vanishes is no obstacle.</li>
           <li><strong>Forgetting to square the bias.</strong> Risk = var + bias², not var + bias. A bias of 1/n contributes only 1/n² to the risk.</li>
           <li><strong>Treating risk as a single number.</strong> R depends on θ. Comparing estimators means comparing two functions of θ, and their curves can cross.</li>
         </ul>

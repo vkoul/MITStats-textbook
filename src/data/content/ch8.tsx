@@ -89,7 +89,7 @@ export const ch8Data: ChapterData = {
     { name: 'K-S statistic (practical formula)', tex: String.raw`T_n = \sqrt n \max_{i=1,\dots,n}\Big\{\max\Big(\Big|\tfrac{i-1}{n} - F^0(X_{(i)})\Big|, \Big|\tfrac{i}{n} - F^0(X_{(i)})\Big|\Big)\Big\}`, chapter: 'ch8' },
     { name: 'Monte Carlo p-value', tex: String.raw`\text{p-value} \approx \frac{\#\{j = 1,\dots,M : T_n^j > T_n\}}{M}`, chapter: 'ch8', note: 'T_n^j simulated from uniforms (pivotal)' },
     { name: 'Cramér–von Mises and Anderson–Darling', tex: String.raw`\int_{\mathbb R}[F_n(t)-F(t)]^2\,dF(t), \qquad \int_{\mathbb R}\frac{[F_n(t)-F(t)]^2}{F(t)(1-F(t))}\,dF(t)`, chapter: 'ch8' },
-    { name: 'Kolmogorov–Lilliefors statistic', tex: String.raw`\sup_{t\in\mathbb R}\big|F_n(t) - \Phi_{\hat\mu,\hat\sigma^2}(t)\big|, \quad \hat\mu = \bar X_n,\ \hat\sigma^2 = S_n^2`, chapter: 'ch8', note: 'Compare with the K-L table, not the K-S table' },
+    { name: 'Kolmogorov–Lilliefors statistic', tex: String.raw`\sup_{t\in\mathbb R}\big|F_n(t) - \Phi_{\hat\mu,\hat\sigma^2}(t)\big|, \quad \hat\mu = \bar X_n,\ \hat\sigma^2 = S_n\ \text{(sample variance)}`, chapter: 'ch8', note: 'Compare with the K-L table, not the K-S table' },
   ],
 
   concepts: [
@@ -147,7 +147,7 @@ export const ch8Data: ChapterData = {
           <MathBlock math={String.raw`T_n = n\sum_{j=1}^K \frac{(\hat p_j - p^0_j)^2}{p^0_j}`} display />
           <p>
             converges under <MathBlock math={String.raw`H_0`} inline /> to a <ConceptLink conceptId="chi-squared-distribution">χ² distribution</ConceptLink> with
-            K − 1 degrees of freedom (one is lost to the constraint that proportions sum to 1). The level-α test rejects when
+            K − 1 degrees of freedom (one is lost to the constraint that proportions sum to 1). The asymptotic level-α test (valid when all expected counts np⁰ⱼ are reasonably large) rejects when
             <MathBlock math={String.raw`T_n > q_\alpha`} inline />, the (1 − α)-quantile of <MathBlock math={String.raw`\chi^2_{K-1}`} inline />.
           </p>
         </div>
@@ -264,7 +264,7 @@ export const ch8Data: ChapterData = {
       content: (
         <div className="space-y-2">
           <p>
-            To test "is X Gaussian?" when μ and σ² are unknown, plug in <MathBlock math={String.raw`\hat\mu = \bar X_n`} inline /> and <MathBlock math={String.raw`\hat\sigma^2 = S_n^2`} inline /> and
+            To test "is X Gaussian?" when μ and σ² are unknown, plug in <MathBlock math={String.raw`\hat\mu = \bar X_n`} inline /> and <MathBlock math={String.raw`\hat\sigma^2 = S_n`} inline /> (the sample variance) and
             compute <MathBlock math={String.raw`\sup_t|F_n(t) - \Phi_{\hat\mu,\hat\sigma^2}(t)|`} inline />.
           </p>
           <p>

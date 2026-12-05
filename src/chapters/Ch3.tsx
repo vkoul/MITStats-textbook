@@ -34,7 +34,7 @@ export default function Ch3() {
       <h2>From a Point Estimate to an Interval</h2>
 
       <p>
-        In Chapter 2 we estimated the proportion p of couples who turn their head to the right when kissing by{' '}
+        In Chapter 1 we estimated the proportion p of couples who turn their head to the right when kissing by{' '}
         <MathBlock inline math={String.raw`\hat p = \bar R_n = 0.645`} />. That single number is our best guess, but it says nothing
         about how much to trust it. Had we watched a different set of 124 couples we would have gotten a slightly different{' '}
         <MathBlock inline math={String.raw`\bar R_n`} />. What we really want is a statement like the one from the start of this
@@ -164,6 +164,24 @@ export default function Ch3() {
         is near 1/2 we lose almost nothing; when p is near 0 or 1 the interval is much wider than it needs to be.
       </p>
 
+      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 my-4">
+        <p className="font-medium text-amber-800 dark:text-amber-200 mb-2">"Conservative" is an asymptotic statement, not a finite-sample guarantee</p>
+        <p className="text-amber-700 dark:text-amber-300">
+          Bounding the variance removes the unknown p from the <em>width</em>, but the interval still rests on the normal
+          approximation to a discrete binomial count. At a fixed n that approximation can fail. Take n = 5 and p = 1/2: the
+          half-width is <MathBlock inline math={String.raw`1.96/(2\sqrt5)\approx 0.438`} />, so the interval misses p only when we see 0 or 5
+          successes, which happens with probability 2/32. The exact coverage is therefore 30/32 = <strong>93.75%</strong>, below 95%.
+          Discreteness keeps biting at larger n too: at n = 50, p = 1/2 the exact coverage is about 93.5%. The guarantee is only that
+          the <em>limit</em> is at least 1 − α.
+        </p>
+        <p className="text-amber-700 dark:text-amber-300 mt-2">
+          The interval that does guarantee coverage ≥ 1 − α for <em>every</em> n and p is the exact <strong>Clopper–Pearson</strong>{' '}
+          interval, which inverts two one-sided binomial tests instead of using the CLT. Because the binomial is discrete it usually{' '}
+          <em>overcovers</em> (often 97–99% for a nominal 95%), so it is wider than it strictly needs to be. Use the widget below to compare
+          all four intervals' exact coverage as p varies.
+        </p>
+      </div>
+
       <h3>Solution 2: solving the (quadratic) equation for p</h3>
       <p>
         Instead of bounding p away, keep it as an unknown and ask: for which values of p does the event hold? The event is the system
@@ -204,15 +222,15 @@ export default function Ch3() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-4 text-sm">
         <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
           <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-1">Conservative</h4>
-          <p className="text-blue-700 dark:text-blue-300">Needs a known bound on the variance. Coverage ≥ 1 − α. Widest when p is far from 1/2.</p>
+          <p className="text-blue-700 dark:text-blue-300">Needs a known bound on the variance. Asymptotic coverage ≥ 1 − α, but no finite-n guarantee (93.75% at n = 5, p = 1/2). Widest when p is far from 1/2.</p>
         </div>
         <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
           <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-1">Solve</h4>
-          <p className="text-blue-700 dark:text-blue-300">Exact asymptotic coverage; stays inside (0, 1); not centred at p̂. Requires the algebra to be solvable.</p>
+          <p className="text-blue-700 dark:text-blue-300">Asymptotic coverage exactly 1 − α; always stays within [0, 1]; not centred at p̂. Usually the best default for proportions (the Wilson interval).</p>
         </div>
         <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
           <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-1">Plug-in</h4>
-          <p className="text-blue-700 dark:text-blue-300">Exact asymptotic coverage; simplest and most general. Can undercover for small n or p̂ near 0 or 1.</p>
+          <p className="text-blue-700 dark:text-blue-300">Asymptotic coverage exactly 1 − α; simplest and most general (the Wald interval). Can undercover badly for small n or p near 0 or 1, and collapses to a point when p̂ = 0 or 1.</p>
         </div>
       </div>
 
@@ -230,10 +248,11 @@ export default function Ch3() {
         </p>
         <MathBlock math={String.raw`p^2 - 2\bar R_n p + \bar R_n^2 \le c\,p - c\,p^2 \iff (1+c)p^2 - (2\bar R_n + c)p + \bar R_n^2 \le 0.`} />
         <p>
-          The quadratic formula then gives a closed form, centred at{' '}
-          <MathBlock inline math={String.raw`(\bar R_n + c/2)/(1+c)`} />, which is pulled slightly towards 1/2 compared with{' '}
-          <MathBlock inline math={String.raw`\bar R_n`} />. That pull is what keeps the solve interval inside (0, 1) and is the reason
-          it behaves better than plug-in when p is small.
+          Because the width term <MathBlock inline math={String.raw`\sqrt{p(1-p)}`} /> vanishes at p = 0 and p = 1, the inequality can
+          only hold at those points when <MathBlock inline math={String.raw`\bar R_n`} /> equals them, so the solve interval always lies in
+          [0, 1]. The quadratic formula gives a closed form centred at{' '}
+          <MathBlock inline math={String.raw`(\bar R_n + c/2)/(1+c)`} />, which is also pulled slightly towards 1/2 compared with{' '}
+          <MathBlock inline math={String.raw`\bar R_n`} />; that pull is why it behaves better than plug-in when p is small.
         </p>
       </ExpandableReading>
 
@@ -535,7 +554,7 @@ export default function Ch3() {
           </li>
           <li>
             <strong>"Asymptotic level 95% means 95% at my n."</strong> Only approximately, and the approximation can be poor for small n
-            or for parameters near the edge of Θ (try p = 0.05, n = 20 in the simulator).
+            or for parameters near the edge of Θ (try p = 0.05, n = 20 in the widget: the plug-in interval's exact coverage is about 64%).
           </li>
           <li>
             <strong>Forgetting the model.</strong> Every interval in this chapter assumes i.i.d. data from the stated family. If trains
@@ -546,21 +565,26 @@ export default function Ch3() {
 
       <DecisionScenario
         title="Reporting a defect rate"
-        scenario="A quality team inspects n = 40 parts and finds 2 defective (p̂ = 0.05). They must send regulators a 95% confidence interval for the true defect rate p. The analyst computes the plug-in interval [−0.018, 0.118], the conservative interval [−0.105, 0.205], and the solve interval [0.014, 0.165]. Which should they report?"
+        scenario="A quality team inspects n = 40 parts and finds 2 defective (p̂ = 0.05). They must send regulators a 95% confidence interval for the true defect rate p, and the regulator requires that the method's coverage be at least 95% whatever p is. The analyst computes the plug-in interval [−0.018, 0.118], the conservative interval [−0.105, 0.205], the solve (Wilson) interval [0.014, 0.165] and the exact Clopper–Pearson interval [0.006, 0.169]. Which should they report?"
         options={[
           {
             label: 'The plug-in interval [−0.018, 0.118]: it is the standard textbook formula',
-            feedback: 'It is the most familiar formula, so this is an understandable pick. But with only 2 defects the estimated variance p̂(1 − p̂) is unreliable, and plug-in intervals near p = 0 are known to undercover badly; the negative lower endpoint is a warning sign. Try p = 0.05, n = 40 in the simulator to see the coverage drop below 95%.',
+            feedback: 'It is the most familiar formula, so this is an understandable pick. But with only 2 defects the estimated variance p̂(1 − p̂) is unreliable, and plug-in intervals near p = 0 undercover badly: at n = 40 and p = 0.05 its exact coverage is only about 87%. The negative lower endpoint is a warning sign. Try p = 0.05, n = 40 in the widget.',
             isCorrect: false,
           },
           {
-            label: 'The solve interval [0.014, 0.165]',
-            feedback: 'Right. Solving the quadratic keeps asymptotic coverage at 1 − α without relying on the noisy estimate p̂(1 − p̂) for the width, and it stays inside (0, 1). It is noticeably shifted towards 1/2 compared with p̂, which is exactly the correction small counts need.',
+            label: 'The solve (Wilson) interval [0.014, 0.165]',
+            feedback: 'A very good everyday choice: it does not rely on the noisy p̂(1 − p̂), stays within [0, 1], and its coverage at p = 0.05 is about 95.2%. But its coverage guarantee is only asymptotic; at n = 40 it dips to about 92% for some values of p between 0.01 and 0.2. The regulator asked for at least 95% whatever p is, which Wilson cannot promise.',
+            isCorrect: false,
+          },
+          {
+            label: 'The exact Clopper–Pearson interval [0.006, 0.169]',
+            feedback: 'Right for this requirement. Clopper–Pearson inverts exact binomial tests, so its coverage is at least 95% for every p and every n (at n = 40 it never drops below 95%, and at p = 0.05 it is about 98.6%). The price of the guarantee is a little extra width from the discreteness of the binomial; here it is barely wider than Wilson.',
             isCorrect: true,
           },
           {
             label: 'The conservative interval [−0.105, 0.205]: safest is best',
-            feedback: 'Your instinct to protect coverage is a good one, and this interval is indeed valid (coverage ≥ 95%). But the bound p(1 − p) ≤ 1/4 is very loose when p is near 0.05, so the interval is about twice as wide as needed and pokes far below 0. Regulators would get a much less informative answer than the data support.',
+            feedback: 'Your instinct to protect coverage is a good one, and here it does cover (about 99.99% at p = 0.05). But that is not a guarantee: the conservative interval only promises asymptotic coverage ≥ 95%, and it can fall below 95% at other n and p. It is also about twice as wide as needed and pokes far below 0, so regulators would get a much less informative answer than the data support.',
             isCorrect: false,
           },
         ]}
@@ -573,7 +597,7 @@ export default function Ch3() {
         items={[
           'A confidence interval of level 1 − α is a data-only random interval with P_θ(I ∋ θ) ≥ 1 − α for every θ; an asymptotic CI needs this only as n → ∞.',
           'CLT intervals have the form estimate ± q_{α/2} · σ(θ)/√n; when σ depends on θ you must remove that dependence before you have a real CI.',
-          'Three fixes: bound the variance (conservative, coverage ≥ 1 − α), solve the inequality for θ (exact asymptotic coverage), or plug in a consistent estimate (exact asymptotic coverage, justified by LLN + Slutsky).',
+          'Three CLT-based fixes: bound the variance (conservative: asymptotic coverage ≥ 1 − α, no finite-n guarantee), solve the inequality for θ (Wilson: asymptotic coverage exactly 1 − α), or plug in a consistent estimate (Wald, justified by LLN + Slutsky). Only the exact Clopper–Pearson interval guarantees ≥ 1 − α at every n.',
           'The Delta method transfers asymptotic normality through a smooth g: the variance becomes g′(θ)²σ². For λ̂ = 1/T̄ₙ it gives asymptotic variance λ².',
           'The 95% describes the procedure under repetition; a realised interval like [0.12, 0.20] either contains λ or it does not.',
           'Next chapter: the same CLT machinery turns into hypothesis tests. Instead of asking "which values of p are plausible?" we ask "is the data consistent with p = 1/2?"',

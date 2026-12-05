@@ -312,9 +312,9 @@ export default function Ch7() {
       </p>
       <MathBlock math={String.raw`\frac{\bar X_n - \bar Y_m - (\Delta_d - \Delta_c)}{\sqrt{\dfrac{\hat\sigma_d^2}{n} + \dfrac{\hat\sigma_c^2}{m}}} \approx t_N,`} />
       <p>with the <ConceptLink conceptId="welch-satterthwaite">Welch–Satterthwaite</ConceptLink> degrees of freedom</p>
-      <MathBlock math={String.raw`N = \frac{\left(\hat\sigma_d^2/n + \hat\sigma_c^2/m\right)^2}{\dfrac{\hat\sigma_d^4}{n^2(n-1)} + \dfrac{\hat\sigma_c^4}{m^2(m-1)}} \ \ge\ \min(n, m) .`} />
+      <MathBlock math={String.raw`N = \frac{\left(\hat\sigma_d^2/n + \hat\sigma_c^2/m\right)^2}{\dfrac{\hat\sigma_d^4}{n^2(n-1)} + \dfrac{\hat\sigma_c^4}{m^2(m-1)}} \ \ge\ \min(n, m) - 1 .`} />
       <p>
-        In practice N is rarely an integer and we round it. A quick, conservative shorthand is simply <MathBlock inline math={String.raw`N = \min(n,m)`} />:
+        In practice N is rarely an integer and we round it. A quick shorthand, used in the slides, is <MathBlock inline math={String.raw`N = \min(n,m)`} /> (the strictly conservative choice is min(n, m) − 1):
         fewer degrees of freedom means a fatter-tailed reference distribution, larger quantiles and a slightly larger p-value.
       </p>
 
@@ -363,7 +363,8 @@ export default function Ch7() {
           Solving for N and plugging in the estimates gives the formula. It is a moment-matching approximation, which is why the two-sample
           statistic is only <em>approximately</em> t-distributed. (If you are willing to assume σ²_d = σ²_c, a pooled-variance version is exactly
           t with n + m − 2 degrees of freedom.) A small caveat on the bound: in general N always lies between min(n, m) − 1 and n + m − 2; the
-          slides’ rounder “≥ min(n, m)” is the usual informal version of that statement.
+          slides’ rounder “≥ min(n, m)” is the usual informal version, and min(n, m) − 1 is the value that is guaranteed to be
+          conservative.
         </p>
       </ExpandableReading>
 
@@ -539,7 +540,7 @@ export default function Ch7() {
       <p>
         Let <MathBlock inline math={String.raw`X_1,\dots,X_n`} /> be i.i.d. and let <MathBlock inline math={String.raw`\theta\in\mathbb R^d`} /> be a parameter associated with the
         distribution of X₁ (a moment, the parameter of a statistical model, …). Let <MathBlock inline math={String.raw`g:\mathbb R^d\to\mathbb R^k`} /> be continuously
-        differentiable, with k &lt; d, and consider
+        differentiable, with k ≤ d and ∇g(θ) of full rank k, and consider
       </p>
       <MathBlock math={String.raw`H_0:\ g(\theta) = 0 \qquad\text{vs}\qquad H_1:\ g(\theta) \ne 0 .`} />
       <p>
@@ -594,7 +595,7 @@ export default function Ch7() {
           'χ²_d is the law of a sum of d squared independent N(0,1) variables: mean d, variance 2d. Squared norms of (asymptotically) standard Gaussian vectors are (asymptotically) χ².',
           'Cochran: for Gaussian data X̄ₙ ⊥ Sₙ and nSₙ/σ² ∼ χ²ₙ₋₁ for every n; use S̃ₙ = nSₙ/(n−1) as the unbiased variance estimate.',
           'For small Gaussian samples with unknown σ², use the t-test: √n(X̄ₙ − μ₀)/√S̃ₙ ∼ tₙ₋₁ exactly, so compare with t quantiles — they are larger than Gaussian ones and the gap matters for small n.',
-          'Comparing two groups with unequal variances, use the Welch two-sample t-test with Welch–Satterthwaite degrees of freedom (or the conservative min(n, m)).',
+          'Comparing two groups with unequal variances, use the Welch two-sample t-test with Welch–Satterthwaite degrees of freedom (or the quick shorthand min(n, m); min(n, m) − 1 is guaranteed conservative).',
           'In any regular parametric model, Wald’s test (MLE distance weighted by Fisher information) and the likelihood ratio test (twice the log-likelihood gap) are asymptotically χ², with degrees of freedom equal to the number of constraints; the delta method extends Wald to implicit hypotheses g(θ) = 0.',
           'All of this assumes a parametric (often Gaussian) model. Next, Chapter 8 asks how to test the model itself — goodness of fit via χ², Kolmogorov–Smirnov and QQ-plots.',
         ]}

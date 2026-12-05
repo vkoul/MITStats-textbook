@@ -72,6 +72,18 @@ export default function Ch8() {
         Is there statistical evidence that successful people are more likely to be born under some signs than others? The null hypothesis is the
         uniform distribution <MathBlock math={String.raw`\mathbf p^0 = (\tfrac1{12},\dots,\tfrac1{12}) \in \Delta_{12}`} inline />.
       </p>
+      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 my-4 text-sm text-amber-800 dark:text-amber-200">
+        <p className="font-semibold mb-1">What this test can and cannot tell us</p>
+        <p>
+          The goodness-of-fit test only compares the CEOs' signs with a reference distribution. Two design problems limit what it can say.
+          First, the right reference is not exactly uniform: signs span 29 to 32 days and births are seasonal, so the fair comparison is the
+          distribution of signs among <em>all</em> people of the same birth cohorts and countries as the CEOs. Second, and more fundamentally,
+          the data contain <strong>only successful people</strong>. Even a clear departure from the reference would show an{' '}
+          <em>association</em> between sign and being a Fortune 500 CEO in this sample, not that a sign <em>predicts</em> success: for that we
+          would need the success rates of comparable people born under each sign (a sample of everyone, successful or not), and even then
+          season of birth could act through other factors (school-entry age, for instance) rather than through the sign itself.
+        </p>
+      </div>
       <p>
         <strong>Jurors.</strong> A county has 275 jurors with identified racial group. Is the jury representative of the county population?
       </p>
@@ -87,6 +99,12 @@ export default function Ch8() {
       <p>
         Here <MathBlock math="K = 4" inline /> and <MathBlock math={String.raw`\mathbf p^0 = (0.72, 0.07, 0.12, 0.09)`} inline />. Both examples share the
         same structure: a finite set of categories, observed counts, and a fully specified target distribution.
+      </p>
+      <p className="text-sm text-gray-600 dark:text-gray-400">
+        The conclusion is only as good as the target. For the jurors, "representative" should mean representative of the people{' '}
+        <em>eligible</em> for jury service (adult citizens on the source lists), whose make-up can differ from the whole county's, and the
+        275 jurors should be a fair sample of the county's juries over time. A significant mismatch says the counts are unlikely under
+        that target; it does not by itself say why (source lists, exemptions, or selection at trial).
       </p>
 
       {/* ══════════════════ SECTION 2 ══════════════════ */}
@@ -154,6 +172,11 @@ export default function Ch8() {
         <MathBlock math="T_n" inline /> is the familiar "sum of (observed − expected)² / expected". Under <MathBlock math="H_0" inline /> it behaves like a{' '}
         <ConceptLink conceptId="chi-squared-distribution">χ² random variable</ConceptLink> with <MathBlock math="K-1" inline /> degrees of freedom — one fewer
         than the number of categories.
+      </p>
+      <p>
+        The approximation is <em>asymptotic</em>. Use it only when every expected count <MathBlock math={String.raw`np_j^0`} inline /> is reasonably large
+        (a common rule of thumb is at least 5; merge sparse categories or use an exact multinomial test otherwise), and only when{' '}
+        <MathBlock math={String.raw`\mathbf p^0`} inline /> is fully specified rather than estimated from the same data.
       </p>
       <p>This gives the <ConceptLink conceptId="chi-squared-gof-test">χ² goodness-of-fit test</ConceptLink> with asymptotic level α:</p>
       <MathBlock math={String.raw`\psi_\alpha = \mathbb 1\{T_n > q_\alpha\}, \qquad q_\alpha = (1-\alpha)\text{-quantile of } \chi^2_{K-1},`} display />
@@ -475,7 +498,8 @@ export default function Ch8() {
         What if I want to test "Does X have a Gaussian distribution?" but I don't know the parameters? The simple idea is the{' '}
         <ConceptLink conceptId="plug-in-method">plug-in</ConceptLink> statistic
       </p>
-      <MathBlock math={String.raw`\sup_{t\in\mathbb R}\big|F_n(t) - \Phi_{\hat\mu,\hat\sigma^2}(t)\big|, \qquad \hat\mu = \bar X_n,\quad \hat\sigma^2 = S_n^2,`} display />
+      <MathBlock math={String.raw`\sup_{t\in\mathbb R}\big|F_n(t) - \Phi_{\hat\mu,\hat\sigma^2}(t)\big|, \qquad \hat\mu = \bar X_n,\quad \hat\sigma^2 = S_n,`} display />
+      <p className="text-sm text-gray-600 dark:text-gray-400">(As in Chapter 7, S<sub>n</sub> denotes the sample variance.)</p>
       <p>where <MathBlock math={String.raw`\Phi_{\hat\mu,\hat\sigma^2}`} inline /> is the CDF of <MathBlock math={String.raw`\mathcal N(\hat\mu,\hat\sigma^2)`} inline />.</p>
 
       <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 my-4">
@@ -488,7 +512,7 @@ export default function Ch8() {
 
       <p>
         Instead, we compute the quantiles of this plug-in statistic itself. They <strong>do not depend on the unknown parameters</strong>: since{' '}
-        <MathBlock math={String.raw`(X_i - \bar X_n)/S_n`} inline /> has the same distribution whatever μ and σ² are, the statistic is again pivotal over the whole
+        <MathBlock math={String.raw`(X_i - \bar X_n)/\sqrt{S_n}`} inline /> has the same distribution whatever μ and σ² are, the statistic is again pivotal over the whole
         Gaussian family. This is the <ConceptLink conceptId="kolmogorov-lilliefors-test">Kolmogorov–Lilliefors test</ConceptLink>, with its own table (for{' '}
         <MathBlock math={String.raw`D = \max|F^*(X) - S_N(X)|`} inline /> in the original notation):
       </p>
@@ -549,22 +573,27 @@ export default function Ch8() {
 
       {/* ── Decision scenario ── */}
       <DecisionScenario
-        title="Is the residual distribution Gaussian?"
-        scenario="A colleague fitted a model and has n = 15 residuals. They want to check normality before running t-tests on the coefficients. They computed X̄ = 0.12, S = 1.9 and the statistic sup|Fₙ − Φ_{0.12, 1.9²}| = 0.205. Their plan: compare 0.205 with the K-S table (critical value about 0.34 at n = 15, α = 5%) and conclude the residuals are fine. What do you advise?"
+        title="Are the regression errors Gaussian?"
+        scenario="A colleague fitted a linear regression with an intercept and two covariates to n = 15 observations. Before trusting the t-tests on the coefficients, they want to check that the errors are Gaussian. They took the 15 residuals, computed their mean 0.12 and standard deviation 1.9, and the statistic sup|Fₙ − Φ_{0.12, 1.9²}| = 0.205. Their plan: compare 0.205 with a table and, if it is not rejected, conclude the Gaussian-error assumption holds. What do you advise?"
         options={[
           {
-            label: 'Agree: 0.205 is well below the K-S critical value, so normality is not rejected.',
-            feedback: 'This is the trap the slides call a common and serious mistake. Because μ and σ² were estimated from the same residuals, Donsker no longer applies and the K-S critical values are far too large. The test would almost never reject, so "not rejected" carries little information here.',
+            label: 'Compare 0.205 with the K-S table (critical value about 0.34 at n = 15, α = 5%): not rejected, so the errors are Gaussian.',
+            feedback: 'This is the trap the slides call a common and serious mistake. Because the mean and variance were estimated from the same data, Donsker no longer applies and the K-S critical values are far too large, so the test would almost never reject. And even a valid non-rejection would not show the errors are Gaussian.',
             isCorrect: false,
           },
           {
-            label: 'Use the Kolmogorov–Lilliefors table: at n = 15, α = 5% the critical value is 0.220, so 0.205 is not rejected — but only narrowly. Also look at a normal QQ-plot.',
-            feedback: 'Exactly. The plug-in statistic has its own pivotal distribution, tabulated by Lilliefors. 0.205 < 0.220, so normality is not rejected at 5% — but at 10% (critical value 0.201) it would be. A QQ-plot will show whether the near-miss comes from heavy tails or skewness.',
+            label: 'Use the Kolmogorov–Lilliefors table (critical value 0.220 at n = 15, α = 5%): 0.205 is not rejected, so the assumption holds.',
+            feedback: 'Closer: Lilliefors correctly accounts for estimating the mean and variance. But its table assumes an i.i.d. Gaussian sample, and regression residuals are not one: with Gaussian errors the residual vector is (I − H)ε, so residuals are correlated and their variances σ²(1 − hᵢᵢ) depend on each point\'s leverage hᵢᵢ, and they sum to zero. The calibration is only approximate, especially with n = 15 and p = 3. And "not rejected" with 15 points is weak evidence: the test has little power, so it does not establish normality.',
+            isCorrect: false,
+          },
+          {
+            label: 'Look at a normal QQ-plot of standardized residuals, plus residuals against fitted values and leverage. If a formal check is wanted, calibrate the statistic by simulating from the fitted Gaussian model (parametric bootstrap).',
+            feedback: 'Right. Standardized residuals rᵢ/(σ̂√(1 − hᵢᵢ)) put the residuals on a common scale; the QQ-plot shows skewness or heavy tails, residuals-vs-fitted shows curvature or non-constant variance, and leverage flags points that pull the fit. For a formal test, simulate many data sets y* = Xβ̂ + σ̂ε* with Gaussian ε*, refit, recompute the same statistic, and compare 0.205 with that simulated distribution: this respects the residuals\' correlation and leverage. Whatever the result, report it as "no strong evidence against Gaussian errors", not as proof, and remember that with small n the t-tests lean on this assumption.',
             isCorrect: true,
           },
           {
             label: 'Use a χ² goodness-of-fit test with 15 categories, one per residual.',
-            feedback: 'A natural thought — χ² is the other GoF test we learned. But it is designed for categorical data with reasonably large expected counts; one observation per bin gives expected counts of 1, where the χ² approximation is useless, and it still ignores that parameters were estimated. Lilliefors (plus a QQ-plot) is the right tool here.',
+            feedback: 'A natural thought — χ² is the other GoF test we learned. But it is designed for categorical data with reasonably large expected counts; one observation per bin gives expected counts of 1, where the χ² approximation is useless, and it still ignores that parameters were estimated and that residuals are not i.i.d.',
             isCorrect: false,
           },
         ]}
@@ -576,7 +605,7 @@ export default function Ch8() {
           'For categorical data, compute Tₙ = Σ (observed − expected)²/expected and compare with the χ²(K − 1) quantile; one degree of freedom is lost because proportions sum to 1.',
           'The empirical CDF converges uniformly to F (Glivenko–Cantelli), and √n·sup|Fₙ − F| converges to the sup of a Brownian bridge (Donsker) — the same limit for every continuous F.',
           'Compute the K-S statistic from the order statistics, checking (i−1)/n and i/n at each point; check whether your table is for Dₙ or √n·Dₙ.',
-          'If you estimate parameters before testing, the K-S table is wrong — use the Kolmogorov–Lilliefors table — and always complement formal tests with a QQ-plot.',
+          'If you estimate parameters from an i.i.d. sample before testing, the K-S table is wrong — use the Kolmogorov–Lilliefors table — and always complement formal tests with a QQ-plot. Regression residuals are not an i.i.d. sample: diagnose them with standardized-residual plots and leverage, and calibrate any formal test by simulating from the fitted model.',
           'Next, Chapter 9 changes perspective entirely: instead of asking whether data fit a fixed distribution, the Bayesian approach puts a distribution on the parameter itself.',
         ]}
       />
