@@ -2,7 +2,7 @@
 // Static content checker: concept IDs, prerequisites DAG, ConceptLink targets, quiz/flashcard counts.
 // Usage: node scripts/check-content.mjs            (all chapters)
 //        node scripts/check-content.mjs ch3        (only report problems in ch3's files)
-import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -89,6 +89,17 @@ if (existsSync(guide)) {
     }
   }
 }
+
+// Stray empty files (usually created by a shell redirect typo) anywhere in the repo
+function scanEmpty(dir) {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (['node_modules', '.git', 'dist'].includes(e.name)) continue
+    const f = join(dir, e.name)
+    if (e.isDirectory()) scanEmpty(f)
+    else if (statSync(f).size === 0) problems.push(`[empty] stray empty file: ${f.slice(root.length + 1)}`)
+  }
+}
+if (!only) scanEmpty(root)
 
 for (const [ch, c] of Object.entries(counts)) {
   if (only && only !== ch) continue

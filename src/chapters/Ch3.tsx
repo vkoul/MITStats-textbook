@@ -6,6 +6,10 @@ import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
 import { CICoverageWidget } from '../components/widgets/CICoverageWidget'
+import { CheckUnderstanding, LabCard, MasteryExercise, Predict, ProblemFrame, References, TrackGuide, TrackTag } from '../components/pedagogy/Pedagogy'
+
+const LAB_URL = 'https://github.com/vkoul/MITStats-textbook/tree/main/labs/ch03-confidence-intervals'
+const pre = 'text-xs bg-gray-900 text-gray-100 rounded-md p-3 overflow-x-auto my-3'
 import { chapters } from '../data/chapters'
 
 const meta = chapters[2]
@@ -25,13 +29,24 @@ export default function Ch3() {
           <li>State the Delta method and use it to find the asymptotic variance of 1/T̄ₙ in the subway example</li>
           <li>Build solve and plug-in intervals for an exponential rate λ</li>
           <li>Interpret a realised confidence interval correctly (frequentist reading) and avoid the "95% probability" trap</li>
+          <li>Choose between Wald, Wilson and exact (Clopper–Pearson) intervals, read software output, and recognise when dependence invalidates all of them</li>
         </ul>
       </div>
+
+      <ProblemFrame
+        question="how precisely can we pin down an unknown proportion from a sample?"
+        population={<>All kissing couples (the course's running example), or all users who could see a new product page</>}
+        data={<>n independent yes/no observations: 80 of 124 couples turned right; or 12 of 20 users converted</>}
+        estimand={<>The fixed, unknown proportion p (not the next sample's observed share)</>}
+        decision={<>Report a range of plausible values of p with a stated, honest coverage guarantee, and say what the data cannot tell us</>}
+      />
+      <TrackGuide />
 
       {/* ══════════════════════════════════════════════════════════════════
           SECTION 1 — DEFINITION
           ══════════════════════════════════════════════════════════════════ */}
       <h2>From a Point Estimate to an Interval</h2>
+      <TrackTag tracks={['understand', 'derive']} />
 
       <p>
         In Chapter 1 we estimated the proportion p of couples who turn their head to the right when kissing by{' '}
@@ -81,6 +96,13 @@ export default function Ch3() {
         </li>
       </ul>
 
+      <CheckUnderstanding question={<>We compute the interval [0.56, 0.73] from the kiss data. True or false: "there is a 95% probability that p lies in [0.56, 0.73]."</>}>
+        False. Once the data are in, [0.56, 0.73] is a fixed interval and p is a fixed number, so p either is or is not in it — there is
+        nothing left to be random. The 95% belongs to the <em>procedure</em>: before the data were collected, the random interval had
+        (approximately) a 95% chance of covering p. A probability statement about p itself needs a prior — that is the Bayesian
+        credible interval of Chapter 9.
+      </CheckUnderstanding>
+
       <p>
         In this course nearly all intervals are <ConceptLink conceptId="asymptotic-confidence-interval">asymptotic</ConceptLink>:
         they come from the <ConceptLink conceptId="central-limit-theorem">central limit theorem</ConceptLink>, which is itself a
@@ -91,6 +113,7 @@ export default function Ch3() {
           SECTION 2 — FIRST TRY, KISS EXAMPLE
           ══════════════════════════════════════════════════════════════════ */}
       <h2>A First Attempt for the Kiss Example</h2>
+      <TrackTag tracks={['derive']} />
 
       <p>
         Recall the setup. We observe <MathBlock inline math={String.raw`R_1,\dots,R_n \overset{iid}{\sim}\mathsf{Ber}(p)`} /> for some
@@ -146,6 +169,17 @@ export default function Ch3() {
           SECTION 3 — THREE SOLUTIONS
           ══════════════════════════════════════════════════════════════════ */}
       <h2>Three Ways Around the Unknown Variance</h2>
+      <TrackTag tracks={['derive', 'understand']} />
+
+      <Predict prompt={<>
+        We are about to replace the unknown <MathBlock inline math={String.raw`\sqrt{p(1-p)}`} /> in the width by its largest possible value,
+        1/2. (a) Will the resulting interval be wider or narrower than the ideal one? (b) At n = 5 with p = 1/2, will it cover p at least 95%
+        of the time?
+      </>}>
+        (a) Never narrower — usually wider, and much wider when p is near 0 or 1. (b) Surprisingly, <strong>no</strong>: its exact coverage is
+        30/32 = 93.75%. Bounding the variance fixes the unknown in the width, but not the error of the normal approximation to a discrete
+        count. The box after Solution 1 explains why.
+      </Predict>
 
       <h3>Solution 1: the conservative bound</h3>
       <p>
@@ -260,6 +294,7 @@ export default function Ch3() {
           SECTION 4 — WORKED KISS NUMBERS
           ══════════════════════════════════════════════════════════════════ */}
       <h2>The 95% Intervals for the Kiss Example</h2>
+      <TrackTag tracks={['practice']} />
 
       <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg p-4 my-4">
         <p className="font-semibold text-indigo-800 dark:text-indigo-200 mb-3">Worked Example: Three 95% CIs for p</p>
@@ -322,6 +357,7 @@ export default function Ch3() {
           SECTION 5 — THE T EXAMPLE
           ══════════════════════════════════════════════════════════════════ */}
       <h2>Another Example: Waiting for the T</h2>
+      <TrackTag tracks={['understand']} />
 
       <p>
         You stand on the Red Line platform at Kendall and record the times (in minutes) between arrivals of the T:{' '}
@@ -386,6 +422,7 @@ export default function Ch3() {
           SECTION 6 — DELTA METHOD
           ══════════════════════════════════════════════════════════════════ */}
       <h2>The Delta Method</h2>
+      <TrackTag tracks={['derive']} />
 
       <p>
         Let <MathBlock inline math={String.raw`(Z_n)_{n\ge1}`} /> be a sequence of random variables satisfying
@@ -412,6 +449,12 @@ export default function Ch3() {
         factor of g. If g is steep near θ, small fluctuations of <MathBlock inline math={String.raw`Z_n`} /> become large fluctuations
         of <MathBlock inline math={String.raw`g(Z_n)`} />; if g is flat, they shrink.
       </p>
+
+      <CheckUnderstanding question={<>Suppose <MathBlock inline math={String.raw`\sqrt n(Z_n-\theta)\to\mathcal N(0,\sigma^2)`} />. What is the asymptotic standard deviation of (a) 3Zₙ + 1 and (b) Zₙ² when θ = 2?</>}>
+        (a) g(x) = 3x + 1 has g′ = 3 everywhere, so the asymptotic SD is 3σ (for a linear g this is exact, not just a first-order
+        approximation). (b) g(x) = x² has g′(2) = 4, so the asymptotic SD is 4σ. Had θ been 0, g′(0) = 0 and the Delta method would only say
+        the √n-scaled fluctuations vanish — the first-order approximation breaks down.
+      </CheckUnderstanding>
 
       <h3>Applying it to the T</h3>
       <p>
@@ -455,6 +498,7 @@ export default function Ch3() {
           SECTION 7 — CIs FOR λ
           ══════════════════════════════════════════════════════════════════ */}
       <h2>Confidence Intervals for the Subway Rate λ</h2>
+      <TrackTag tracks={['practice']} />
 
       <p>
         From <MathBlock inline math={String.raw`\sqrt n(\hat\lambda-\lambda)\to\mathcal N(0,\lambda^2)`} />, for α ∈ (0, 1) and n large
@@ -512,6 +556,7 @@ export default function Ch3() {
           SECTION 8 — MEANING
           ══════════════════════════════════════════════════════════════════ */}
       <h2>What a Confidence Interval Really Means</h2>
+      <TrackTag tracks={['understand']} />
 
       <p>
         Take <MathBlock inline math={String.raw`\mathcal I_{\text{plug-in}} = [0.12,\ 0.20]`} />. What does "<MathBlock inline math={String.raw`\mathcal I_{\text{plug-in}}`} /> is
@@ -563,6 +608,98 @@ export default function Ch3() {
         </ul>
       </ExpandableReading>
 
+      {/* ══════════════════════════════════════════════════════════════════
+          APPLY — SOFTWARE
+          ══════════════════════════════════════════════════════════════════ */}
+      <h2>Apply: Intervals in Statistical Software</h2>
+      <TrackTag tracks={['practice']} />
+      <p>
+        Software rarely says "conservative", "solve" or "plug-in". It uses the statisticians' names, and the defaults differ between
+        packages, so always check which interval a function returns. For the kiss data (80 of 124):
+      </p>
+      <div className="overflow-x-auto my-3">
+        <table className="text-sm border-collapse mx-auto">
+          <thead><tr className="border-b border-gray-300 dark:border-gray-600"><th className="px-3 py-1 text-left">This chapter</th><th className="px-3 py-1 text-left">Usual name</th><th className="px-3 py-1 text-left">How to get it</th><th className="px-3 py-1">95% interval</th></tr></thead>
+          <tbody>
+            <tr className="border-b border-gray-200 dark:border-gray-700"><td className="px-3 py-1">plug-in</td><td className="px-3 py-1">Wald</td><td className="px-3 py-1 font-mono text-xs">statsmodels proportion_confint(…, method="normal")</td><td className="px-3 py-1 text-center">[0.561, 0.729]</td></tr>
+            <tr className="border-b border-gray-200 dark:border-gray-700"><td className="px-3 py-1">solve</td><td className="px-3 py-1">Wilson score</td><td className="px-3 py-1 font-mono text-xs">scipy binomtest(80, 124).proportion_ci(method="wilson")</td><td className="px-3 py-1 text-center">[0.558, 0.724]</td></tr>
+            <tr className="border-b border-gray-200 dark:border-gray-700"><td className="px-3 py-1">—</td><td className="px-3 py-1">Clopper–Pearson (exact)</td><td className="px-3 py-1 font-mono text-xs">scipy binomtest(80, 124).proportion_ci(method="exact"); R binom.test(80, 124)</td><td className="px-3 py-1 text-center">[0.554, 0.729]</td></tr>
+            <tr><td className="px-3 py-1">—</td><td className="px-3 py-1">Wilson with continuity correction</td><td className="px-3 py-1 font-mono text-xs">R prop.test(80, 124) (default)</td><td className="px-3 py-1 text-center">[0.554, 0.728]</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre className={pre}>{`from scipy.stats import binomtest
+res = binomtest(k=80, n=124)
+res.proportion_ci(confidence_level=0.95, method="wilson")   # (0.5577, 0.7239)  = this chapter's 'solve'
+res.proportion_ci(confidence_level=0.95, method="exact")    # (0.5542, 0.7290)  Clopper–Pearson
+
+from statsmodels.stats.proportion import proportion_confint
+proportion_confint(80, 124, alpha=0.05, method="normal")   # (0.5609, 0.7294)  Wald = 'plug-in'`}</pre>
+      <p className="text-sm">
+        Map the output back to the mathematics: the Wald endpoints are{' '}
+        <MathBlock inline math={String.raw`\hat p\pm 1.96\sqrt{\hat p(1-\hat p)/n}`} />; the Wilson endpoints are the roots of the quadratic we
+        solved by hand; Clopper–Pearson endpoints are Beta quantiles. With n = 124 and p̂ near 1/2 they agree to two decimals — the
+        differences matter for small n or p near 0 or 1, exactly where the widget showed the coverage curves separating.
+      </p>
+
+      {/* ══════════════════════════════════════════════════════════════════
+          CHALLENGE — DEPENDENCE
+          ══════════════════════════════════════════════════════════════════ */}
+      <h2>Challenge: When Observations Are Not Independent</h2>
+      <TrackTag tracks={['practice', 'derive']} />
+      <p>
+        Every interval in this chapter assumed i.i.d. observations. Suppose instead a product team counts conversions among 200 users who
+        come from 40 households of 5, and users in the same household tend to behave alike (shared device, shared budget). Within-household
+        correlation is measured by the intra-class correlation ρ.
+      </p>
+      <Predict prompt={<>With ρ = 0.3, the usual Wald 95% interval computed as if the 200 users were independent will cover the true
+        conversion probability (a) about 95%, (b) more than 95%, or (c) noticeably less than 95% of the time?</>}>
+        (c). Positively correlated users carry overlapping information, so the 200 observations are worth fewer independent ones. The
+        variance of p̂ is inflated by the <em>design effect</em> <MathBlock inline math={String.raw`\text{DEFF} = 1 + (m-1)\rho = 1 + 4(0.3) = 2.2`} />{' '}
+        (Kish, 1965), so the true standard error is √2.2 ≈ 1.48 times what the naive formula uses. The naive interval's coverage is about{' '}
+        <MathBlock inline math={String.raw`2\Phi(1.96/1.48)-1\approx 81\%`} />; a simulation with 20,000 repetitions gives 81.4%.
+      </Predict>
+      <p>
+        A <strong>cluster-aware</strong> interval treats the <em>household</em> as the independent unit. With equal household sizes, compute
+        each household's conversion rate, then form <MathBlock inline math={String.raw`\bar y \pm t_{H-1,\,0.975}\,s_h/\sqrt H`} />{' '}
+        from the H = 40 household rates. In the same simulation this interval covered 95.3% of the time. Two cautions: the effective sample size
+        is closer to 200/2.2 ≈ 91 than to 200, and what matters for this method is the number of <em>independent clusters</em> (here 40), not the
+        number of users — with only a handful of households no interval is trustworthy. Unequal household sizes call for a ratio estimator
+        with a cluster-robust standard error; the lab works through both.
+      </p>
+
+      {/* ══════════════════════════════════════════════════════════════════
+          DECIDE — CHOOSING AND REPORTING
+          ══════════════════════════════════════════════════════════════════ */}
+      <h2>Decide: Choosing and Reporting an Interval</h2>
+      <TrackTag tracks={['practice']} />
+      <ul className="list-disc list-inside space-y-1 text-sm">
+        <li><strong>Default for a proportion:</strong> Wilson. Good coverage across p, stays within [0, 1], works at p̂ = 0 or 1.</li>
+        <li><strong>A guaranteed minimum coverage is required</strong> (regulators, safety): Clopper–Pearson, accepting extra width.</li>
+        <li><strong>Avoid Wald</strong> for small n or p near 0 or 1; it collapses to a point when p̂ = 0 or 1. Fine for large n with p̂ away from the edges.</li>
+        <li><strong>Check the design first:</strong> clustering, repeated measures on the same user or a non-random sample break every formula here.</li>
+      </ul>
+      <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg p-4 my-4 text-sm">
+        <p className="font-semibold text-indigo-800 dark:text-indigo-200 mb-2">Worked write-up: 12 conversions among 20 users</p>
+        <p>
+          Intervals: Wald [0.385, 0.815], Wilson [0.387, 0.781], Clopper–Pearson [0.361, 0.809]. A note to the product manager:
+        </p>
+        <blockquote className="border-l-4 border-indigo-300 dark:border-indigo-700 pl-3 my-2 italic">
+          "12 of 20 users converted (60%). Allowing for chance, the underlying conversion probability is plausibly anywhere from about 39% to
+          78% (95% Wilson interval). Twenty users cannot distinguish a 45% page from a 75% page. To estimate it to within about ±5 percentage
+          points we would need roughly 385 independent users. This assumes the 20 users are independent and representative of future traffic;
+          the interval describes the probability itself, not the share we will see among the next 20 users, which would vary even more."
+        </blockquote>
+      </div>
+
+      <LabCard
+        title="Which confidence interval should we trust?"
+        href={LAB_URL}
+        minutes="60 minutes"
+        summary={<>A product team saw 12 conversions among 20 users. Compute and compare Wald, Wilson, exact and bootstrap intervals, measure their coverage by exact enumeration and by simulation (with Monte Carlo error), break independence with households, and write the recommendation.</>}
+        objectives={['Implement three intervals from first principles and check them against SciPy', 'Compute exact coverage Cₙ(p) and compare it with simulation', 'Diagnose the effect of clustering and fix it', 'Communicate an interval and its limits to a non-statistician']}
+      />
+
       <DecisionScenario
         title="Reporting a defect rate"
         scenario="A quality team inspects n = 40 parts and finds 2 defective (p̂ = 0.05). They must send regulators a 95% confidence interval for the true defect rate p, and the regulator requires that the method's coverage be at least 95% whatever p is. The analyst computes the plug-in interval [−0.018, 0.118], the conservative interval [−0.105, 0.205], the solve (Wilson) interval [0.014, 0.165] and the exact Clopper–Pearson interval [0.006, 0.169]. Which should they report?"
@@ -605,6 +742,67 @@ export default function Ch3() {
       />
 
       {/* ══════════════════════════════════════════════════════════════════
+          MASTERY EXERCISES
+          ══════════════════════════════════════════════════════════════════ */}
+      <h2>Mastery Exercises</h2>
+      <p className="text-sm">One exercise for each kind of mastery. Try them before opening the model solutions.</p>
+
+      <MasteryExercise kind="conceptual" title="Explain coverage to a colleague"
+        hint="Think about a long run of repeated studies, each producing its own interval."
+        solution={<>
+          <p>Imagine many teams each running the same study and each computing an interval from their own data. The recipe is built so that
+            about 95% of those intervals contain the true p. Any one team's interval either does or does not — they cannot tell which — but they
+            used a method that is right 95% of the time. Quadrupling the sample size halves the width (width ∝ 1/√n), but does not change the
+            95%: precision improves, the coverage target does not.</p>
+        </>}>
+        <p>Without any formulas, explain what "95%" means in "[0.56, 0.73] is a 95% confidence interval for p", and predict what happens to the
+          interval if the sample size is multiplied by four.</p>
+      </MasteryExercise>
+
+      <MasteryExercise kind="mathematical" title="The Wilson interval when nobody converts"
+        hint="Set R̄ₙ = 0 in (1 + c)p² − (2R̄ₙ + c)p + R̄ₙ² ≤ 0 with c = q²/n."
+        solution={<>
+          <p>With R̄ₙ = 0 the inequality becomes (1 + c)p² − cp ≤ 0, i.e. p[(1 + c)p − c] ≤ 0, which holds exactly for{' '}
+            <MathBlock inline math={String.raw`0\le p\le c/(1+c)`} />. So <MathBlock inline math={String.raw`\mathcal I_{\text{solve}} = [0,\ c/(1+c)]`} />.
+            For n = 20 and q = 1.96, c = 3.8416/20 = 0.1921 and the upper end is 0.1921/1.1921 ≈ 0.161.</p>
+          <p>The Wald interval is p̂ ± 0 = [0, 0]: it claims certainty that p = 0 after only 20 trials, which is absurd and has coverage 0 for
+            every p &gt; 0 at which zero successes are likely. Wilson keeps a sensible upper bound because its width uses p, not p̂.</p>
+        </>}>
+        <p>Show that if no successes are observed (R̄ₙ = 0) the solve (Wilson) interval is <MathBlock inline math={String.raw`[0,\ c/(1+c)]`} /> with{' '}
+          <MathBlock inline math={String.raw`c = q_{\alpha/2}^2/n`} />. Evaluate it for n = 20 at 95%, and compare with the Wald interval.</p>
+      </MasteryExercise>
+
+      <MasteryExercise kind="computational" title="Coverage by enumeration"
+        hint="Loop over k = 0..n, build the interval for each k, and add binom.pmf(k, n, p) whenever it covers p."
+        solution={<>
+          <p>Exact coverage at p = 0.1 (95% nominal):</p>
+          <table className="text-sm border-collapse"><thead><tr><th className="px-2">n</th><th className="px-2">Wald</th><th className="px-2">Wilson</th><th className="px-2">Clopper–Pearson</th></tr></thead>
+            <tbody><tr><td className="px-2">10</td><td className="px-2">65.0%</td><td className="px-2">93.0%</td><td className="px-2">98.7%</td></tr>
+              <tr><td className="px-2">30</td><td className="px-2">80.9%</td><td className="px-2">97.4%</td><td className="px-2">99.2%</td></tr>
+              <tr><td className="px-2">100</td><td className="px-2">93.2%</td><td className="px-2">93.6%</td><td className="px-2">95.6%</td></tr></tbody></table>
+          <p>Wald is badly below 95% until n is large; Wilson is close to nominal but can dip below it; Clopper–Pearson never falls below 95%
+            and overcovers. Coverage is not monotone in n because of discreteness. Checking against the widget's exact cards (or SciPy) validates
+            the implementation.</p>
+        </>}>
+        <p>Write a function that returns the exact coverage <MathBlock inline math={String.raw`C_n(p)=\sum_k \mathbf 1\{L(k)\le p\le U(k)\}\,\mathbb P(\mathrm{Bin}(n,p)=k)`} />{' '}
+          for the Wald, Wilson and Clopper–Pearson intervals. Report the three coverages at p = 0.1 for n = 10, 30 and 100, and validate one value
+          against the widget.</p>
+      </MasteryExercise>
+
+      <MasteryExercise kind="judgment" title="A dashboard that says '30%, give or take'"
+        hint="Look at n, at where p̂ sits, and at what a 'user' is in this data."
+        solution={<>
+          <p>With n = 10 the Wald interval [0.016, 0.584] is unreliable (at n = 10 its coverage can be far below 95%), and its symmetric shape
+            hides how uncertain the lower end is. Better intervals: Wilson [0.108, 0.603] or, if a guarantee is needed, Clopper–Pearson
+            [0.067, 0.652]. The honest message is that 3 of 10 is compatible with conversion rates from about 10% to 60%: the data cannot
+            support a decision that hinges on whether the rate is 20% or 40%. Before collecting more data, check that the 10 records are 10
+            different users rather than repeated sessions of a few users — otherwise even these intervals are too narrow.</p>
+        </>}>
+        <p>A dashboard reports "conversion 30% (95% CI 1.6%–58.4%)" from 3 conversions in 10 sessions, and a manager summarises it as "about 30%,
+          give or take". What is wrong with the interval and with the summary, and what would you report instead?</p>
+      </MasteryExercise>
+
+      {/* ══════════════════════════════════════════════════════════════════
           REVIEW QUESTIONS
           ══════════════════════════════════════════════════════════════════ */}
       <h2>Review Questions</h2>
@@ -636,6 +834,15 @@ export default function Ch3() {
           p = 1/2?
         </li>
       </ol>
+
+      <h2>References</h2>
+      <References items={[
+        { text: <>Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. <em>Journal of the American Statistical Association</em>, 22(158), 209–212.</>, doi: '10.2307/2276774' },
+        { text: <>Clopper, C. J., &amp; Pearson, E. S. (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. <em>Biometrika</em>, 26(4), 404–413.</>, doi: '10.2307/2331986' },
+        { text: <>Agresti, A., &amp; Coull, B. A. (1998). Approximate is better than "exact" for interval estimation of binomial proportions. <em>The American Statistician</em>, 52(2), 119–126.</>, doi: '10.1080/00031305.1998.10480550' },
+        { text: <>Brown, L. D., Cai, T. T., &amp; DasGupta, A. (2001). Interval estimation for a binomial proportion. <em>Statistical Science</em>, 16(2), 101–133.</>, doi: '10.1214/ss/1009213286' },
+        { text: <>Kish, L. (1965). <em>Survey Sampling</em>. New York: Wiley. (Design effect for cluster samples.)</> },
+      ]} />
 
       <QuizSection chapterId="ch3" />
 
